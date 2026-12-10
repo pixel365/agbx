@@ -11,8 +11,9 @@ controlled mounts and observable HTTP(S) egress.
 `agbx` (Agent Box) runs coding agents in isolated Docker containers while
 keeping the current project directory available as the agent workspace.
 
-Supported providers are [Claude Code](https://docs.anthropic.com/en/docs/claude-code)
-and [Codex](https://learn.chatgpt.com/docs/codex/cli). The project is
+Supported providers are [Claude Code](https://docs.anthropic.com/en/docs/claude-code),
+[Codex](https://learn.chatgpt.com/docs/codex/cli), and
+[OpenCode](https://opencode.ai/docs/). The project is
 intentionally small and configuration-driven, so additional providers and setup
 steps can be added without changing the workflow.
 
@@ -68,7 +69,7 @@ agbx check
 agbx claude
 ```
 
-Replace `claude` with `codex` to start Codex instead.
+Replace `claude` with `codex` or `opencode` to start another provider.
 
 `init` opens an interactive wizard that creates `.agbx.yaml`. It can select a
 local Docker image, search Docker Hub, or accept an image reference manually.
@@ -180,6 +181,11 @@ providers:
       - source: ${HOME}/.claude/skills
         target: /agbx/.claude/skills
         read_only: true
+  opencode:
+    mounts:
+      - source: ${HOME}/.config/opencode/opencode.json
+        target: /agbx/opencode/opencode.json
+        read_only: true
 ```
 
 For Claude Code, any configured additional mount makes `/agbx` available as an
@@ -198,6 +204,19 @@ displayed link on the host and enter its one-time code. This avoids the browser
 redirect callback being sent into the container. Explicit `login` and `logout`
 commands remain available through `agbx codex <command>`.
 
+For OpenCode 2, mount an external configuration at `/agbx/opencode/opencode.json`
+or `/agbx/opencode/opencode.jsonc`. The launcher selects it through
+`OPENCODE_CONFIG`; `.json` takes precedence when both exist. Project configuration
+keeps OpenCode's normal discovery and precedence. API keys can be supplied in the
+mounted configuration or through `{file:...}` references to separately mounted
+files; relative paths resolve from the configuration's directory. Account sign-in
+is available through `agbx opencode auth login`.
+
+For a new OpenCode provider home, the launcher disables the shared background
+service through `service.json`, so commands use private servers inside their
+containers. An existing `service.json` is preserved. Automatic CLI updates are
+disabled; rebuilding the prepared image installs the pinned version.
+
 Arguments after a provider name are passed through unchanged, including flags:
 
 ```sh
@@ -212,6 +231,7 @@ accepts an initial prompt in its interactive mode:
 agbx claude -p "describe this project"
 agbx codex "describe this project"
 agbx codex exec "describe this project"
+agbx opencode run "describe this project"
 ```
 
 Use `agbx help <provider>` for launcher help. Global flags remain before the

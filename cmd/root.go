@@ -18,6 +18,7 @@ import (
 	"github.com/pixel365/agbx/internal/provider"
 	"github.com/pixel365/agbx/internal/provider/claude"
 	"github.com/pixel365/agbx/internal/provider/codex"
+	"github.com/pixel365/agbx/internal/provider/opencode"
 )
 
 type dockerClient interface {
@@ -142,6 +143,9 @@ func mustProviderRegistry() *provider.Registry {
 		panic(err)
 	}
 	if err := providers.Register(codex.New()); err != nil {
+		panic(err)
+	}
+	if err := providers.Register(opencode.New()); err != nil {
 		panic(err)
 	}
 

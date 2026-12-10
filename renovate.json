@@ -4,7 +4,8 @@
   "enabledManagers": ["custom.regex"],
   "includePaths": [
     "internal/provider/claude/Dockerfile",
-    "internal/provider/codex/Dockerfile"
+    "internal/provider/codex/Dockerfile",
+    "internal/provider/opencode/Dockerfile"
   ],
   "timezone": "UTC",
   "schedule": ["* 6-9 * * *"],

@@ -16,6 +16,7 @@ import (
 	"github.com/pixel365/agbx/internal/docker"
 	"github.com/pixel365/agbx/internal/provider/claude"
 	"github.com/pixel365/agbx/internal/provider/codex"
+	"github.com/pixel365/agbx/internal/provider/opencode"
 )
 
 const (
@@ -49,6 +50,11 @@ func TestNewProviderRegistryRegistersProviders(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, codex.New(), registeredCodex)
+
+	registeredOpenCode, err := providers.Lookup(opencode.New().Name())
+
+	require.NoError(t, err)
+	assert.Equal(t, opencode.New(), registeredOpenCode)
 }
 
 func TestRootCommandLoadsExplicitConfigFile(t *testing.T) {
