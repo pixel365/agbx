@@ -78,6 +78,10 @@ func RunProvider(
 	if err != nil {
 		return fmt.Errorf("get mounts for provider %q: %w", selectedProvider.Name(), err)
 	}
+	environment, err := providerEnvironment(configuration.Providers[selectedProvider.Name()].Env)
+	if err != nil {
+		return fmt.Errorf("get environment for provider %q: %w", selectedProvider.Name(), err)
+	}
 	recipe, err := provider.BuildRecipeFor(selectedProvider, configuration)
 	if err != nil {
 		return fmt.Errorf("create build recipe for provider %q: %w", selectedProvider.Name(), err)
@@ -134,6 +138,7 @@ func RunProvider(
 
 	runErr := dockerClient.Run(cmd.Context(), docker.RunRequest{
 		Command:            command,
+		Env:                environment,
 		Image:              imageReference,
 		Input:              cmd.InOrStdin(),
 		Mounts:             dockerMounts(mounts),
@@ -154,6 +159,19 @@ func RunProvider(
 	}
 
 	return runErr
+}
+
+func providerEnvironment(names []string) ([]string, error) {
+	var environment []string
+	for _, name := range names {
+		value, found := os.LookupEnv(name)
+		if !found {
+			return nil, fmt.Errorf("environment variable %q is not set", name)
+		}
+		environment = append(environment, name+"="+value)
+	}
+
+	return environment, nil
 }
 
 func ensureProviderImage(

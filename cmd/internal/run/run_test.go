@@ -18,6 +18,8 @@ import (
 )
 
 const (
+	providerEnvironmentName = "AGBX_TEST_PROVIDER_VALUE"
+	emptyEnvironment        = "AGBX_TEST_EMPTY_VALUE"
 	auditLogDirectory       = "network-audit"
 	exampleImageDigest      = "sha256:abc"
 	exampleImageName        = "example/image"
@@ -183,6 +185,61 @@ func TestProviderCommandPassesConfiguredMounts(t *testing.T) {
 			ReadOnly: true,
 		},
 	}, dockerClient.request.Mounts)
+}
+
+func TestProviderCommandPassesConfiguredEnvironment(t *testing.T) {
+	directory := t.TempDir()
+	changeWorkingDirectory(t, directory)
+	t.Setenv(dataHomeEnvironmentVariable, t.TempDir())
+	t.Setenv(providerEnvironmentName, "test-token=with spaces\nand newline")
+	t.Setenv(emptyEnvironment, "")
+	t.Setenv("AGBX_TEST_UNLISTED_VALUE", "unlisted-value")
+	contents := validConfig + "providers:\n  " + providerName + ":\n    env:\n      - " +
+		providerEnvironmentName + "\n      - " + emptyEnvironment +
+		"\n  codex:\n    env:\n      - AGBX_TEST_OTHER_PROVIDER_VALUE\n"
+	require.NoError(t, os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(contents), 0o600))
+
+	dockerClient := &recordingDockerClient{hasImage: true}
+	cmd := NewProviderCommand(func() (DockerClient, error) {
+		return dockerClient, nil
+	}, testProvider{})
+
+	require.NoError(t, cmd.ExecuteContext(t.Context()))
+	assert.Equal(t, []string{
+		providerEnvironmentName + "=test-token=with spaces\nand newline",
+		emptyEnvironment + "=",
+	}, dockerClient.request.Env)
+	assert.Empty(t, dockerClient.buildRequest)
+
+	t.Setenv(providerEnvironmentName, "updated-token")
+	require.NoError(t, cmd.ExecuteContext(t.Context()))
+	assert.Equal(t, []string{
+		providerEnvironmentName + "=updated-token",
+		emptyEnvironment + "=",
+	}, dockerClient.request.Env)
+}
+
+func TestProviderCommandRejectsUnsetEnvironmentBeforeDocker(t *testing.T) {
+	directory := t.TempDir()
+	changeWorkingDirectory(t, directory)
+	t.Setenv(providerEnvironmentName, "")
+	require.NoError(t, os.Unsetenv(providerEnvironmentName))
+	contents := validConfig + "providers:\n  " + providerName + ":\n    env:\n      - " +
+		providerEnvironmentName + "\n"
+	require.NoError(t, os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(contents), 0o600))
+
+	createdClient := false
+	cmd := NewProviderCommand(func() (DockerClient, error) {
+		createdClient = true
+		return &recordingDockerClient{}, nil
+	}, testProvider{})
+	cmd.SetErr(io.Discard)
+
+	err := cmd.ExecuteContext(t.Context())
+
+	require.EqualError(t, err, "get environment for provider \"claude\": environment variable \""+
+		providerEnvironmentName+"\" is not set")
+	assert.False(t, createdClient)
 }
 
 func TestProviderCommandConfiguresNetworkProxyForAudit(t *testing.T) {

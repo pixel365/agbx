@@ -117,19 +117,82 @@ func TestContainerCommandUsesNetworkProxyEntrypoint(t *testing.T) {
 
 func TestContainerEnvironmentUsesNetworkProxy(t *testing.T) {
 	request := RunRequest{NetworkProxy: &NetworkProxy{}}
+	environment, err := containerEnvironment(request)
 
+	require.NoError(t, err)
 	assert.Contains(
 		t,
-		containerEnvironment(request),
+		environment,
 		"HTTPS_PROXY=http://"+networkProxyAlias+":8080",
 	)
 	assert.Contains(
 		t,
-		containerEnvironment(request),
+		environment,
 		"AGBX_PROXY_CA_CERTIFICATE="+networkProxyCertificateTarget,
 	)
-	assert.Contains(t, containerEnvironment(request), "NODE_USE_ENV_PROXY=1")
+	assert.Contains(t, environment, "NODE_USE_ENV_PROXY=1")
 	assert.Equal(t, rootUser, containerUser(request))
+}
+
+func TestContainerEnvironmentPassesConfiguredValues(t *testing.T) {
+	request := RunRequest{Env: []string{"API_KEY=test=value\nnext line", "EMPTY="}}
+
+	environment, err := containerEnvironment(request)
+
+	require.NoError(t, err)
+	assert.Equal(t, []string{
+		"HOME=" + homeDirectory,
+		"API_KEY=test=value\nnext line",
+		"EMPTY=",
+	}, environment)
+}
+
+func TestContainerEnvironmentPassesConfiguredValuesWithNetworkProxy(t *testing.T) {
+	request := RunRequest{
+		Env:          []string{"API_KEY=test-value"},
+		NetworkProxy: &NetworkProxy{},
+	}
+
+	environment, err := containerEnvironment(request)
+
+	require.NoError(t, err)
+	assert.Contains(t, environment, "API_KEY=test-value")
+	assert.Contains(t, environment, "HOME="+homeDirectory)
+	assert.Contains(t, environment, "HTTP_PROXY=http://"+networkProxyAlias+":8080")
+}
+
+func TestContainerEnvironmentRejectsManagedVariables(t *testing.T) {
+	for _, name := range []string{
+		"HOME", "AGBX_PROXY_CA_CERTIFICATE", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
+		"http_proxy", "https_proxy", "all_proxy", "no_proxy", "NODE_EXTRA_CA_CERTS", "NODE_USE_ENV_PROXY",
+	} {
+		t.Run(name, func(t *testing.T) {
+			request := RunRequest{
+				Env:          []string{name + "=test-secret-value"},
+				NetworkProxy: &NetworkProxy{},
+			}
+
+			environment, err := containerEnvironment(request)
+
+			require.EqualError(t, err, "environment variable \""+name+"\" is managed by agbx")
+			assert.Nil(t, environment)
+		})
+	}
+}
+
+func TestContainerEnvironmentAllowsCustomProxyWithoutNetworkProxy(t *testing.T) {
+	environment, err := containerEnvironment(RunRequest{Env: []string{"HTTPS_PROXY=http://proxy.example.com:8080"}})
+
+	require.NoError(t, err)
+	assert.Contains(t, environment, "HTTPS_PROXY=http://proxy.example.com:8080")
+}
+
+func TestCreateContainerRejectsManagedEnvironmentBeforeDocker(t *testing.T) {
+	client := &Client{}
+
+	_, err := client.createContainer(t.Context(), RunRequest{Env: []string{"HOME=/host/home"}})
+
+	assert.EqualError(t, err, "create container environment: environment variable \"HOME\" is managed by agbx")
 }
 
 func TestNetworkProxyUsesRedactionScript(t *testing.T) {

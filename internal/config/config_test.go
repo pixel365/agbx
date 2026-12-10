@@ -18,6 +18,7 @@ const (
 	additionalMountTarget    = AdditionalMountDirectory + "/docs"
 	additionalDockerfile     = "agbx.Dockerfile"
 	mountSourceEnvironment   = "AGBX_TEST_MOUNT_SOURCE"
+	apiKeyEnvironment        = "API_KEY"
 	providerMountSource      = "instructions"
 	providerMountTarget      = AdditionalMountDirectory + "/instructions"
 	providerDockerfile       = "agbx-claude.Dockerfile"
@@ -85,6 +86,62 @@ func TestLoadReadsProviderMounts(t *testing.T) {
 		Source: filepath.Join(directory, providerMountSource),
 		Target: providerMountTarget,
 	}}, configuration.Providers[testProviderName].Mounts)
+}
+
+func TestLoadReadsProviderEnvironmentNames(t *testing.T) {
+	filePath := filepath.Join(t.TempDir(), defaultYAMLFileName)
+	contents := validConfigYAML + "providers:\n  claude:\n    env:\n      - API_KEY\n      - _OPTION2\n"
+	require.NoError(t, os.WriteFile(filePath, []byte(contents), 0o600))
+
+	configuration, err := Load(filePath)
+
+	require.NoError(t, err)
+	assert.Equal(t, []string{apiKeyEnvironment, "_OPTION2"}, configuration.Providers[testProviderName].Env)
+}
+
+func TestConfigValidateRejectsInvalidProviderEnvironmentNames(t *testing.T) {
+	for _, name := range []string{"", " ", " API_KEY", "API_KEY ", "API-KEY", "1KEY", "KEY=value", "${KEY}", "KEY\x00"} {
+		t.Run(name, func(t *testing.T) {
+			configuration := validConfig
+			configuration.Providers = map[string]ProviderConfig{
+				testProviderName: {Env: []string{name}},
+			}
+
+			err := configuration.Validate()
+
+			assert.EqualError(t, err, "config provider \"claude\" env: environment variable 1 has an invalid name")
+		})
+	}
+}
+
+func TestConfigValidateRejectsDuplicateProviderEnvironmentNames(t *testing.T) {
+	configuration := validConfig
+	configuration.Providers = map[string]ProviderConfig{
+		testProviderName: {Env: []string{apiKeyEnvironment, apiKeyEnvironment}},
+	}
+
+	err := configuration.Validate()
+
+	assert.EqualError(t, err, "config provider \"claude\" env: environment variable \"API_KEY\" is duplicated")
+}
+
+func TestCreateWritesProviderEnvironmentNamesOnly(t *testing.T) {
+	t.Setenv(apiKeyEnvironment, "test-secret-not-for-config")
+	directory := t.TempDir()
+	configuration := validConfig
+	configuration.Providers = map[string]ProviderConfig{
+		testProviderName: {Env: []string{apiKeyEnvironment}},
+	}
+
+	require.NoError(t, Create(directory, configuration))
+	// #nosec G304 -- The configuration file was created by this test in its temporary directory.
+	contents, err := os.ReadFile(filepath.Join(directory, defaultYAMLFileName))
+	require.NoError(t, err)
+	assert.Contains(t, string(contents), apiKeyEnvironment)
+	assert.NotContains(t, string(contents), "test-secret-not-for-config")
+	loaded, err := Load(filepath.Join(directory, defaultYAMLFileName))
+	require.NoError(t, err)
+	assert.Equal(t, configuration, loaded)
 }
 
 func TestLoadReadsDockerfiles(t *testing.T) {

@@ -37,6 +37,7 @@ type Config struct {
 
 type ProviderConfig struct {
 	Dockerfiles []string                `yaml:"dockerfiles,omitempty"`
+	Env         []string                `yaml:"env,omitempty"`
 	Mounts      []Mount                 `yaml:"mounts,omitempty"`
 	Network     networkpolicy.Additions `yaml:"network,omitempty"`
 }
@@ -146,6 +147,9 @@ func (c Config) validateProviders() error {
 		}
 		if err := validateDockerfilePaths(c.Providers[name].Dockerfiles); err != nil {
 			return fmt.Errorf("config provider %q Dockerfiles: %w", name, err)
+		}
+		if err := validateEnvironmentVariableNames(c.Providers[name].Env); err != nil {
+			return fmt.Errorf("config provider %q env: %w", name, err)
 		}
 		if err := c.validateProviderNetworkPolicy(name); err != nil {
 			return err
@@ -519,6 +523,21 @@ func isEnvironmentVariableName(name string) bool {
 	}
 
 	return name != ""
+}
+
+func validateEnvironmentVariableNames(names []string) error {
+	knownNames := make(map[string]struct{}, len(names))
+	for index, name := range names {
+		if !isEnvironmentVariableName(name) {
+			return fmt.Errorf("environment variable %d has an invalid name", index+1)
+		}
+		if _, found := knownNames[name]; found {
+			return fmt.Errorf("environment variable %q is duplicated", name)
+		}
+		knownNames[name] = struct{}{}
+	}
+
+	return nil
 }
 
 func LoadDefault(directory string) (Config, error) {

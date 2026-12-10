@@ -240,6 +240,26 @@ provider name, for example `agbx --config /path/to/.agbx.yaml claude`.
 `read_only` defaults to `true`. Mount targets must be absolute paths within
 `/agbx`; overlapping targets are rejected.
 
+### Environment variables
+
+List host environment variable names under `providers.<name>.env` to forward
+their current values when starting that provider:
+
+```yaml
+providers:
+  <provider>:
+    env:
+      - API_KEY
+      - API_BASE_URL
+```
+
+Replace `<provider>` with the provider name and export the listed variables in
+the shell that starts AGBX. Their values are read on every launch and forwarded
+to the selected provider's container. Unset variables cause an error; explicitly
+empty values are preserved. Values are not stored in the configuration or
+prepared images. AGBX-managed variables, such as `HOME` and active network proxy
+settings, cannot be overridden.
+
 ### Network policy
 
 `network.policy` controls HTTP(S) and WebSocket egress through the isolated

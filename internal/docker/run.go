@@ -57,6 +57,7 @@ type RunRequest struct {
 	WorkspaceDirectory string
 	Mounts             []Mount
 	Command            []string
+	Env                []string
 	PullImage          bool
 }
 
@@ -418,13 +419,17 @@ func (c *Client) createContainer(
 	ctx context.Context,
 	request RunRequest,
 ) (mobyclient.ContainerCreateResult, error) {
+	environment, err := containerEnvironment(request)
+	if err != nil {
+		return mobyclient.ContainerCreateResult{}, fmt.Errorf("create container environment: %w", err)
+	}
 	createdContainer, err := c.api.ContainerCreate(ctx, mobyclient.ContainerCreateOptions{
 		Config: &container.Config{
 			AttachStdin:  true,
 			AttachStdout: true,
 			AttachStderr: true,
 			Cmd:          containerCommand(request),
-			Env:          containerEnvironment(request),
+			Env:          environment,
 			Image:        request.Image,
 			OpenStdin:    true,
 			Tty:          true,
@@ -468,26 +473,39 @@ func containerCommand(request RunRequest) []string {
 	return append(command, request.Command...)
 }
 
-func containerEnvironment(request RunRequest) []string {
+func containerEnvironment(request RunRequest) ([]string, error) {
 	environment := []string{"HOME=" + homeDirectory}
-	if request.NetworkProxy == nil {
-		return environment
+	if request.NetworkProxy != nil {
+		proxyURL := "http://" + networkProxyAlias + ":8080"
+		environment = append(environment,
+			"AGBX_PROXY_CA_CERTIFICATE="+networkProxyCertificateTarget,
+			"ALL_PROXY="+proxyURL,
+			"HTTP_PROXY="+proxyURL,
+			"HTTPS_PROXY="+proxyURL,
+			"NODE_EXTRA_CA_CERTS="+networkProxyCertificateTarget,
+			"NODE_USE_ENV_PROXY=1",
+			"NO_PROXY=localhost,127.0.0.1,::1",
+			"all_proxy="+proxyURL,
+			"http_proxy="+proxyURL,
+			"https_proxy="+proxyURL,
+			"no_proxy=localhost,127.0.0.1,::1",
+		)
 	}
 
-	proxyURL := "http://" + networkProxyAlias + ":8080"
-	return append(environment,
-		"AGBX_PROXY_CA_CERTIFICATE="+networkProxyCertificateTarget,
-		"ALL_PROXY="+proxyURL,
-		"HTTP_PROXY="+proxyURL,
-		"HTTPS_PROXY="+proxyURL,
-		"NODE_EXTRA_CA_CERTS="+networkProxyCertificateTarget,
-		"NODE_USE_ENV_PROXY=1",
-		"NO_PROXY=localhost,127.0.0.1,::1",
-		"all_proxy="+proxyURL,
-		"http_proxy="+proxyURL,
-		"https_proxy="+proxyURL,
-		"no_proxy=localhost,127.0.0.1,::1",
-	)
+	managedNames := make(map[string]struct{}, len(environment))
+	for _, entry := range environment {
+		name, _, _ := strings.Cut(entry, "=")
+		managedNames[name] = struct{}{}
+	}
+	for _, entry := range request.Env {
+		name, _, _ := strings.Cut(entry, "=")
+		if _, found := managedNames[name]; found {
+			return nil, fmt.Errorf("environment variable %q is managed by agbx", name)
+		}
+		environment = append(environment, entry)
+	}
+
+	return environment, nil
 }
 
 func containerUser(request RunRequest) string {
