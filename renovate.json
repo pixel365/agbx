@@ -5,7 +5,8 @@
   "includePaths": [
     "internal/provider/claude/Dockerfile",
     "internal/provider/codex/Dockerfile",
-    "internal/provider/opencode/Dockerfile"
+    "internal/provider/opencode/Dockerfile",
+    "internal/provider/runtime/Dockerfile"
   ],
   "timezone": "UTC",
   "schedule": ["* 6-9 * * *"],
@@ -14,6 +15,11 @@
   "automergeType": "pr",
   "platformAutomerge": false,
   "packageRules": [
+    {
+      "matchDatasources": ["github-releases"],
+      "matchPackageNames": ["rtk-ai/rtk", "astral-sh/uv", "mikefarah/yq"],
+      "extractVersion": "^v?(?<version>.*)$"
+    },
     {
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true

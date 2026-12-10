@@ -1,9 +1,12 @@
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 
-ARG RTK_VERSION=0.47.0
-ARG UV_VERSION=0.12.11
-ARG YQ_VERSION=4.53.3
+# renovate: datasource=github-releases depName=rtk-ai/rtk
+ARG RTK_VERSION=1.3.0
+# renovate: datasource=github-releases depName=astral-sh/uv
+ARG UV_VERSION=0.13.13
+# renovate: datasource=github-releases depName=mikefarah/yq
+ARG YQ_VERSION=4.54.3
 ARG PROVIDER_PACKAGES=""
 ARG TOOL_PACKAGES="bash \
     ca-certificates \
