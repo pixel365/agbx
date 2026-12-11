@@ -9,8 +9,10 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"net"
 
 	controlapi "github.com/moby/buildkit/api/services/control"
+	"github.com/moby/buildkit/session"
 	buildtypes "github.com/moby/moby/api/types/build"
 	"github.com/moby/moby/api/types/jsonstream"
 	mobyclient "github.com/moby/moby/client"
@@ -27,10 +29,44 @@ type BuildRequest struct {
 	Tag        string
 }
 
-func (c *Client) Build(ctx context.Context, request BuildRequest) error {
+func (c *Client) Build(ctx context.Context, request BuildRequest) (resultErr error) {
 	contextArchive, err := buildContext(request.Dockerfile)
 	if err != nil {
 		return fmt.Errorf("create build context: %w", err)
+	}
+
+	// Registry metadata resolution requires a live session, including for public images.
+	buildSession, err := session.NewSession(ctx, "")
+	if err != nil {
+		return fmt.Errorf("create BuildKit session: %w", err)
+	}
+	sessionCtx, cancelSession := context.WithCancel(ctx)
+	sessionReady := make(chan error, 1)
+	sessionDone := make(chan error, 1)
+	go func() {
+		sessionDone <- buildSession.Run(sessionCtx, func(
+			ctx context.Context,
+			protocol string,
+			metadata map[string][]string,
+		) (net.Conn, error) {
+			// DialHijack uses the configured daemon transport; the URL supplies the HTTP host and path.
+			connection, err := c.api.DialHijack(ctx, "http://docker/session", protocol, metadata)
+			sessionReady <- err
+
+			return connection, err
+		})
+	}()
+	defer func() {
+		cancelSession()
+		if err := buildSession.Close(); err != nil {
+			resultErr = errors.Join(resultErr, fmt.Errorf("close BuildKit session: %w", err))
+		}
+		if err := <-sessionDone; resultErr == nil && err != nil && !errors.Is(err, context.Canceled) {
+			resultErr = fmt.Errorf("run BuildKit session: %w", err)
+		}
+	}()
+	if err := <-sessionReady; err != nil {
+		return fmt.Errorf("start BuildKit session: %w", err)
 	}
 
 	build, err := c.api.ImageBuild(ctx, contextArchive, mobyclient.ImageBuildOptions{
@@ -38,6 +74,7 @@ func (c *Client) Build(ctx context.Context, request BuildRequest) error {
 		Dockerfile: dockerfileName,
 		Labels:     imageBuildLabels(request.Labels),
 		Remove:     true,
+		SessionID:  buildSession.ID(),
 		Tags:       []string{request.Tag},
 		Version:    buildtypes.BuilderBuildKit,
 	})

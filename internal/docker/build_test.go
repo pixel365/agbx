@@ -3,12 +3,14 @@ package docker
 import (
 	"archive/tar"
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
 	"strings"
 	"testing"
 	"testing/iotest"
+	"time"
 
 	controlapi "github.com/moby/buildkit/api/services/control"
 	"github.com/moby/moby/api/types/jsonstream"
@@ -25,7 +27,7 @@ const (
 
 func TestBuildSelectsBuildKit(t *testing.T) {
 	var output bytes.Buffer
-	client := newImageTestClient(t, func(response http.ResponseWriter, request *http.Request) {
+	client := newBuildTestClient(t, func(response http.ResponseWriter, request *http.Request) {
 		assert.Equal(t, http.MethodPost, request.Method)
 		assertDockerAPIPath(t, request, "/build")
 		assert.Equal(t, "2", request.URL.Query().Get("version"))
@@ -54,7 +56,7 @@ func TestBuildSelectsBuildKit(t *testing.T) {
 }
 
 func TestBuildReturnsBuildKitError(t *testing.T) {
-	client := newImageTestClient(t, func(response http.ResponseWriter, _ *http.Request) {
+	client := newBuildTestClient(t, func(response http.ResponseWriter, _ *http.Request) {
 		response.WriteHeader(http.StatusInternalServerError)
 		writeImageTestResponse(t, response, map[string]string{"message": "BuildKit is disabled"})
 	})
@@ -63,6 +65,101 @@ func TestBuildReturnsBuildKitError(t *testing.T) {
 
 	require.ErrorContains(t, err, "with BuildKit")
 	assert.ErrorContains(t, err, "BuildKit is disabled")
+}
+
+func TestBuildReturnsSessionConnectionError(t *testing.T) {
+	client := newImageTestClient(t, func(response http.ResponseWriter, request *http.Request) {
+		assertDockerAPIPath(t, request, "/session")
+		response.WriteHeader(http.StatusInternalServerError)
+		writeImageTestResponse(t, response, map[string]string{"message": "session unavailable"})
+	})
+
+	err := client.Build(t.Context(), BuildRequest{Dockerfile: buildTestDockerfile, Tag: buildTestImage})
+
+	require.ErrorContains(t, err, "start BuildKit session")
+	assert.ErrorContains(t, err, "session unavailable")
+}
+
+func TestBuildClosesSessionOnCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	client := newBuildTestClient(t, func(_ http.ResponseWriter, request *http.Request) {
+		_, err := io.Copy(io.Discard, request.Body)
+		assert.NoError(t, err)
+		cancel()
+		<-request.Context().Done()
+	})
+
+	err := client.Build(ctx, BuildRequest{Dockerfile: buildTestDockerfile, Tag: buildTestImage})
+
+	require.ErrorIs(t, err, context.Canceled)
+}
+
+func newBuildTestClient(t *testing.T, handler http.HandlerFunc) *Client {
+	t.Helper()
+	sessionIDs := make(chan string, 1)
+	sessionClosed := make(chan struct{})
+	client := newImageTestClient(t, func(response http.ResponseWriter, request *http.Request) {
+		if strings.HasSuffix(request.URL.Path, "/session") {
+			sessionIDs <- request.Header.Get("X-Docker-Expose-Session-Uuid")
+			serveBuildTestSession(t, response, request, sessionClosed)
+
+			return
+		}
+		id := request.URL.Query().Get("session")
+		if !assert.NotEmpty(t, id) {
+			http.Error(response, "no active sessions", http.StatusBadRequest)
+
+			return
+		}
+		select {
+		case sessionID := <-sessionIDs:
+			assert.Equal(t, sessionID, id)
+		case <-request.Context().Done():
+			return
+		}
+		handler(response, request)
+	})
+
+	return client
+}
+
+func serveBuildTestSession(
+	t *testing.T,
+	response http.ResponseWriter,
+	request *http.Request,
+	closed chan struct{},
+) {
+	t.Helper()
+	defer close(closed)
+	assert.Equal(t, http.MethodPost, request.Method)
+	assert.Equal(t, "h2c", request.Header.Get("Upgrade"))
+	hijacker, ok := response.(http.Hijacker)
+	if !assert.True(t, ok) {
+		return
+	}
+	connection, buffered, err := hijacker.Hijack()
+	//nolint:testifylint
+	if !assert.NoError(t, err) {
+		return
+	}
+	defer func() { _ = connection.Close() }()
+	t.Cleanup(func() {
+		select {
+		case <-closed:
+		case <-time.After(5 * time.Second):
+			_ = connection.Close()
+			<-closed
+			t.Error("BuildKit session was not closed")
+		}
+	})
+	_, err = buffered.WriteString("HTTP/1.1 101 Switching Protocols\r\n" +
+		"Connection: Upgrade\r\nUpgrade: h2c\r\n\r\n")
+	if !assert.NoError(t, err) || !assert.NoError(t, buffered.Flush()) {
+		return
+	}
+	_, err = io.Copy(io.Discard, connection)
+	assert.NoError(t, err)
 }
 
 func TestBuildContextContainsDockerfile(t *testing.T) {

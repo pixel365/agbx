@@ -275,7 +275,7 @@ func newImageTestClient(t *testing.T, handler http.HandlerFunc) *Client {
 	}))
 	t.Cleanup(server.Close)
 
-	api, err := mobyclient.New(mobyclient.WithHost(server.URL))
+	api, err := mobyclient.New(mobyclient.WithHost("tcp://" + server.Listener.Addr().String()))
 	require.NoError(t, err)
 	t.Cleanup(func() {
 		require.NoError(t, api.Close())
