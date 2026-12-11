@@ -6,10 +6,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/pixel365/agbx/cmd/internal/commandconfig"
-	"github.com/pixel365/agbx/internal/docker"
-	"github.com/pixel365/agbx/internal/preparedcache"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/cmd/internal/commandconfig"
+	"github.com/pixel365/gondon/internal/docker"
+	"github.com/pixel365/gondon/internal/preparedcache"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 func NewListCommand(newDockerClient DockerClientFunc, providers *provider.Registry) *cobra.Command {
@@ -20,8 +20,8 @@ func NewListCommand(newDockerClient DockerClientFunc, providers *provider.Regist
 			"the active configuration; historical images were previously selected for the project. " +
 			"Legacy images were created before image labels were introduced, and unattributed images " +
 			"belong to another or an unknown project.",
-		Example: "  agbx cache list\n" +
-			"  agbx --config /path/to/.agbx.yaml cache list",
+		Example: "  gondon cache list\n" +
+			"  gondon --config /path/to/.gondon.yaml cache list",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return listImages(cmd, newDockerClient, providers)

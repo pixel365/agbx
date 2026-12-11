@@ -7,11 +7,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/pixel365/agbx/cmd/internal/commandconfig"
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/docker"
-	"github.com/pixel365/agbx/internal/preparedcache"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/cmd/internal/commandconfig"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/docker"
+	"github.com/pixel365/gondon/internal/preparedcache"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 type DockerClient interface {
@@ -33,8 +33,8 @@ func NewPrepareCommand(
 		Long: "Build the configured provider image before starting an agent. Prepared images " +
 			"are content-addressed and reused until the base image, provider setup, or Dockerfile " +
 			"fragments change. Use --force to rebuild the current image explicitly.",
-		Example: "  agbx prepare claude\n" +
-			"  agbx prepare codex --force",
+		Example: "  gondon prepare claude\n" +
+			"  gondon prepare codex --force",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return prepareProvider(cmd, args[0], force, newDockerClient, providers)

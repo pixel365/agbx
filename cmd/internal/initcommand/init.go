@@ -6,17 +6,17 @@ import (
 	"charm.land/huh/v2"
 	"github.com/spf13/cobra"
 
-	"github.com/pixel365/agbx/cmd/internal/initwizard"
-	"github.com/pixel365/agbx/internal/config"
+	"github.com/pixel365/gondon/cmd/internal/initwizard"
+	"github.com/pixel365/gondon/internal/config"
 )
 
 func NewInitCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "init",
-		Short: "Create an agbx configuration file in the current directory",
-		Long: "Interactively create .agbx.yaml in the current directory. This command always " +
+		Short: "Create a gondon configuration file in the current directory",
+		Long: "Interactively create .gondon.yaml in the current directory. This command always " +
 			"uses the current directory and does not accept --config.",
-		Example: "  agbx init",
+		Example: "  gondon init",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if cmd.Root().PersistentFlags().Changed("config") {
 				return errors.New("--config cannot be used with init")

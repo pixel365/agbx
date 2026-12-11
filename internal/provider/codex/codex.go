@@ -3,8 +3,8 @@ package codex
 import (
 	_ "embed"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 const (
@@ -32,12 +32,12 @@ func (Provider) Help() provider.Help {
 	return provider.Help{
 		Short: "Run Codex in the configured container",
 		Long: "Run Codex in the prepared project environment. Arguments are passed through " +
-			"unchanged to Codex. Place agbx global flags before the provider name. Use agbx " +
-			"help codex for launcher help, or agbx codex --help for Codex help inside the " +
+			"unchanged to Codex. Place gondon global flags before the provider name. Use gondon " +
+			"help codex for launcher help, or gondon codex --help for Codex help inside the " +
 			"container.",
-		Example: "  agbx codex\n" +
-			"  agbx codex \"Describe this project\"\n" +
-			"  agbx codex login --device-auth",
+		Example: "  gondon codex\n" +
+			"  gondon codex \"Describe this project\"\n" +
+			"  gondon codex login --device-auth",
 	}
 }
 
@@ -46,7 +46,7 @@ func (Provider) BuildRecipe(image config.Image) (provider.BuildRecipe, error) {
 }
 
 func (Provider) Command(args []string, mounts []config.Mount) ([]string, error) {
-	command := []string{"agbx-codex"}
+	command := []string{"gondon-codex"}
 	if isAuthenticationCommand(args) {
 		return append(command, args...), nil
 	}

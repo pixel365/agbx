@@ -12,14 +12,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/docker"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/docker"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 const (
-	providerEnvironmentName = "AGBX_TEST_PROVIDER_VALUE"
-	emptyEnvironment        = "AGBX_TEST_EMPTY_VALUE"
+	providerEnvironmentName = "GONDON_TEST_PROVIDER_VALUE"
+	emptyEnvironment        = "GONDON_TEST_EMPTY_VALUE"
 	auditLogDirectory       = "network-audit"
 	exampleImageDigest      = "sha256:abc"
 	exampleImageName        = "example/image"
@@ -38,7 +38,7 @@ func TestProviderCommandRunsConfiguredImage(t *testing.T) {
 	stateHome := t.TempDir()
 	changeWorkingDirectory(t, directory)
 	t.Setenv(dataHomeEnvironmentVariable, stateHome)
-	configFile := filepath.Join(directory, ".agbx.yaml")
+	configFile := filepath.Join(directory, ".gondon.yaml")
 	require.NoError(
 		t,
 		os.WriteFile(configFile, []byte(validConfig), 0o600),
@@ -90,7 +90,7 @@ func TestProviderCommandPreparesMissingImage(t *testing.T) {
 	stateHome := t.TempDir()
 	changeWorkingDirectory(t, directory)
 	t.Setenv(dataHomeEnvironmentVariable, stateHome)
-	configFile := filepath.Join(directory, ".agbx.yaml")
+	configFile := filepath.Join(directory, ".gondon.yaml")
 	require.NoError(
 		t,
 		os.WriteFile(configFile, []byte(validConfig), 0o600),
@@ -132,7 +132,7 @@ func TestProviderCommandReturnsBuildError(t *testing.T) {
 	t.Setenv(dataHomeEnvironmentVariable, t.TempDir())
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(validConfig), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(validConfig), 0o600),
 	)
 
 	buildErr := errors.New("build failed")
@@ -164,7 +164,7 @@ func TestProviderCommandPassesConfiguredMounts(t *testing.T) {
 		"\n        target: " + instructionMountTarget + "\n"
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(contents), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(contents), 0o600),
 	)
 
 	dockerClient := &recordingDockerClient{hasImage: true}
@@ -193,11 +193,11 @@ func TestProviderCommandPassesConfiguredEnvironment(t *testing.T) {
 	t.Setenv(dataHomeEnvironmentVariable, t.TempDir())
 	t.Setenv(providerEnvironmentName, "test-token=with spaces\nand newline")
 	t.Setenv(emptyEnvironment, "")
-	t.Setenv("AGBX_TEST_UNLISTED_VALUE", "unlisted-value")
+	t.Setenv("GONDON_TEST_UNLISTED_VALUE", "unlisted-value")
 	contents := validConfig + "providers:\n  " + providerName + ":\n    env:\n      - " +
 		providerEnvironmentName + "\n      - " + emptyEnvironment +
-		"\n  codex:\n    env:\n      - AGBX_TEST_OTHER_PROVIDER_VALUE\n"
-	require.NoError(t, os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(contents), 0o600))
+		"\n  codex:\n    env:\n      - GONDON_TEST_OTHER_PROVIDER_VALUE\n"
+	require.NoError(t, os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(contents), 0o600))
 
 	dockerClient := &recordingDockerClient{hasImage: true}
 	cmd := NewProviderCommand(func() (DockerClient, error) {
@@ -226,7 +226,7 @@ func TestProviderCommandRejectsUnsetEnvironmentBeforeDocker(t *testing.T) {
 	require.NoError(t, os.Unsetenv(providerEnvironmentName))
 	contents := validConfig + "providers:\n  " + providerName + ":\n    env:\n      - " +
 		providerEnvironmentName + "\n"
-	require.NoError(t, os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(contents), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(contents), 0o600))
 
 	createdClient := false
 	cmd := NewProviderCommand(func() (DockerClient, error) {
@@ -251,7 +251,7 @@ func TestProviderCommandConfiguresNetworkProxyForAudit(t *testing.T) {
 	contents := validConfig + "network:\n  audit:\n    log_directory: " + auditLogDirectory + "\n"
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(contents), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(contents), 0o600),
 	)
 
 	dockerClient := &recordingDockerClient{hasImage: true}
@@ -278,7 +278,7 @@ func TestProviderCommandConfiguresNetworkPolicy(t *testing.T) {
 		"providers:\n  " + providerName + ":\n    network:\n      allow:\n        - api.example.com\n"
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(contents), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(contents), 0o600),
 	)
 
 	dockerClient := &recordingDockerClient{hasImage: true}
@@ -299,7 +299,7 @@ func TestProviderStateDirectoryUsesXDGDataHome(t *testing.T) {
 	directory, err := providerStateDirectory(providerName)
 
 	require.NoError(t, err)
-	assert.Equal(t, filepath.Join(dataHome, "agbx", "providers", providerName), directory)
+	assert.Equal(t, filepath.Join(dataHome, "gondon", "providers", providerName), directory)
 	info, err := os.Stat(directory)
 	require.NoError(t, err)
 	if runtime.GOOS != "windows" {
@@ -308,8 +308,8 @@ func TestProviderStateDirectoryUsesXDGDataHome(t *testing.T) {
 }
 
 func TestProjectWorkspaceDirectoryIsScopedToConfigFile(t *testing.T) {
-	firstConfigFile := filepath.Join(t.TempDir(), ".agbx.yaml")
-	secondConfigFile := filepath.Join(t.TempDir(), ".agbx.yaml")
+	firstConfigFile := filepath.Join(t.TempDir(), ".gondon.yaml")
+	secondConfigFile := filepath.Join(t.TempDir(), ".gondon.yaml")
 	require.NoError(t, os.WriteFile(firstConfigFile, []byte(validConfig), 0o600))
 	require.NoError(t, os.WriteFile(secondConfigFile, []byte(validConfig), 0o600))
 

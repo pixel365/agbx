@@ -24,15 +24,15 @@ import (
 
 const (
 	defaultWorkspaceDirectory     = "/workspace"
-	homeDirectory                 = "/home/agbx"
+	homeDirectory                 = "/home/gondon"
 	networkProxyHomeDirectory     = "/home/mitmproxy"
-	networkProxyCertificateTarget = "/agbx/network-proxy-ca.crt"
-	networkProxyAlias             = "agbx-network-proxy"
+	networkProxyCertificateTarget = "/gondon/network-proxy-ca.crt"
+	networkProxyAlias             = "gondon-network-proxy"
 	networkProxyConfigDirectory   = "/home/mitmproxy/.mitmproxy"
 	networkProxyLogDirectory      = "/logs"
-	networkProxyRedactionScript   = "/agbx/redact.py"
+	networkProxyRedactionScript   = "/gondon/redact.py"
 	networkProxyEntrypoint        = "bash"
-	networkProxyEntrypointName    = "agbx-network-proxy"
+	networkProxyEntrypointName    = "gondon-network-proxy"
 	allCapabilities               = "ALL"
 	noNewPrivileges               = "no-new-privileges=true"
 	rootUser                      = "0:0"
@@ -40,7 +40,7 @@ const (
 	//nolint:nolintlint
 	networkProxyImage = "mitmproxy/mitmproxy@sha256:00b77b5d8804c8ad18cb6caefbf9d5849e895e8986c5ce011f4ae30f4385962f"
 
-	networkProxyRuntimeEntrypoint = "/usr/local/bin/agbx-run"
+	networkProxyRuntimeEntrypoint = "/usr/local/bin/gondon-run"
 	networkProxyReadyTimeout      = 10 * time.Second
 	networkProxyScriptOption      = "-s"
 	networkProxySetOption         = "--set"
@@ -149,7 +149,7 @@ func (c *Client) startNetworkProxy(
 	if _, err := c.api.NetworkCreate(ctx, networkName, mobyclient.NetworkCreateOptions{
 		Driver:   "bridge",
 		Internal: true,
-		Labels:   map[string]string{"app.agbx.network-proxy": "true"},
+		Labels:   map[string]string{"app.gondon.network-proxy": "true"},
 	}); err != nil {
 		return nil, fmt.Errorf("create network proxy network: %w", err)
 	}
@@ -363,7 +363,7 @@ func removeNetworkProxyScripts(proxy *NetworkProxy) {
 			continue
 		}
 
-		// #nosec G703 -- Each script is created by agbx in its private local state.
+		// #nosec G703 -- Each script is created by gondon in its private local state.
 		_ = os.Remove(path)
 	}
 }
@@ -412,7 +412,7 @@ func newNetworkProxyName() (string, error) {
 		return "", fmt.Errorf("generate network proxy identifier: %w", err)
 	}
 
-	return "agbx-proxy-" + hex.EncodeToString(identifier), nil
+	return "gondon-proxy-" + hex.EncodeToString(identifier), nil
 }
 
 func (c *Client) createContainer(
@@ -478,7 +478,7 @@ func containerEnvironment(request RunRequest) ([]string, error) {
 	if request.NetworkProxy != nil {
 		proxyURL := "http://" + networkProxyAlias + ":8080"
 		environment = append(environment,
-			"AGBX_PROXY_CA_CERTIFICATE="+networkProxyCertificateTarget,
+			"GONDON_PROXY_CA_CERTIFICATE="+networkProxyCertificateTarget,
 			"ALL_PROXY="+proxyURL,
 			"HTTP_PROXY="+proxyURL,
 			"HTTPS_PROXY="+proxyURL,
@@ -500,7 +500,7 @@ func containerEnvironment(request RunRequest) ([]string, error) {
 	for _, entry := range request.Env {
 		name, _, _ := strings.Cut(entry, "=")
 		if _, found := managedNames[name]; found {
-			return nil, fmt.Errorf("environment variable %q is managed by agbx", name)
+			return nil, fmt.Errorf("environment variable %q is managed by gondon", name)
 		}
 		environment = append(environment, entry)
 	}

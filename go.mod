@@ -1,4 +1,4 @@
-module github.com/pixel365/agbx
+module github.com/pixel365/gondon
 
 go 1.27
 

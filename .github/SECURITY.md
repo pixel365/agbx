@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-We actively maintain and patch security issues for the latest release version of `agbx`.
+We actively maintain and patch security issues for the latest release version of `gondon`.
 
 ## Reporting a Vulnerability
 
@@ -39,7 +39,7 @@ Import the key, then verify the archive you downloaded:
 
 ```bash
 gpg --keyserver keys.openpgp.org --recv-keys 59E2D7E1C4AEFA9F891A5845C5EE073709C7B615
-gpg --verify agbx_v1.0.0_linux_amd64.tar.gz.sig agbx_v1.0.0_linux_amd64.tar.gz
+gpg --verify gondon_v1.0.0_linux_amd64.tar.gz.sig gondon_v1.0.0_linux_amd64.tar.gz
 ```
 
 Always compare the fingerprint reported by `gpg` against the one above rather
@@ -48,7 +48,7 @@ than trusting the key the keyserver happened to return.
 Checksums can be checked on their own:
 
 ```bash
-sha256sum --ignore-missing -c agbx_1.0.0_checksums.txt
+sha256sum --ignore-missing -c gondon_1.0.0_checksums.txt
 ```
 
 Each archive also ships an SPDX SBOM as `<archive>.sbom.json`, listing every

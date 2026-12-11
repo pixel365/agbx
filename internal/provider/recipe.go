@@ -9,14 +9,14 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/preparedimage"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/preparedimage"
 )
 
 const (
 	baseImageBuildArg        = "BASE_IMAGE"
 	providerPackagesBuildArg = "PROVIDER_PACKAGES"
-	preparedImageRepository  = "agbx/prepared"
+	preparedImageRepository  = "gondon/prepared"
 )
 
 //go:embed runtime/Dockerfile

@@ -6,8 +6,8 @@ import (
 
 	"charm.land/huh/v2"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/docker"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/docker"
 )
 
 const (

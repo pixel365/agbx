@@ -18,15 +18,15 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/networkpolicy"
-	"github.com/pixel365/agbx/internal/networkproxy"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/networkpolicy"
+	"github.com/pixel365/gondon/internal/networkproxy"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 const (
-	networkPolicyTestImageRepository = "agbx/network-policy-test"
-	networkPolicyTestDirectoryPrefix = ".agbx-network-policy-test-"
+	networkPolicyTestImageRepository = "gondon/network-policy-test"
+	networkPolicyTestDirectoryPrefix = ".gondon-network-policy-test-"
 	networkPolicyAllowedHost         = "allowed.example.test"
 	networkPolicyBlockedHost         = "blocked.example.test"
 	networkPolicyServerPort          = "80"

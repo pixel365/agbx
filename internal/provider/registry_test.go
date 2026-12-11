@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/config"
+	"github.com/pixel365/gondon/internal/config"
 )
 
 const (
@@ -85,7 +85,7 @@ func TestHelpForProviderWithoutDocumentation(t *testing.T) {
 
 	assert.Equal(t, "Run claude in the configured container", help.Short)
 	assert.Contains(t, help.Long, "Arguments are passed through")
-	assert.Equal(t, "  agbx claude", help.Example)
+	assert.Equal(t, "  gondon claude", help.Example)
 }
 
 func TestBuildRecipePreparedImageReference(t *testing.T) {

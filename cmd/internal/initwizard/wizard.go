@@ -3,8 +3,8 @@ package initwizard
 import (
 	"context"
 
-	"github.com/pixel365/agbx/cmd/internal/initwizard/internal/steps/image"
-	"github.com/pixel365/agbx/internal/config"
+	"github.com/pixel365/gondon/cmd/internal/initwizard/internal/steps/image"
+	"github.com/pixel365/gondon/internal/config"
 )
 
 type Step interface {

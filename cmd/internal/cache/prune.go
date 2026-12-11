@@ -8,10 +8,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/pixel365/agbx/cmd/internal/commandconfig"
-	"github.com/pixel365/agbx/internal/docker"
-	"github.com/pixel365/agbx/internal/preparedcache"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/cmd/internal/commandconfig"
+	"github.com/pixel365/gondon/internal/docker"
+	"github.com/pixel365/gondon/internal/preparedcache"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 func NewPruneCommand(
@@ -26,8 +26,8 @@ func NewPruneCommand(
 		Long: "List historical prepared images that are no longer current for any known project. " +
 			"Without --apply, this command only shows removal candidates. Unattributed images " +
 			"are never removed automatically.",
-		Example: "  agbx cache prune\n" +
-			"  agbx cache prune --apply",
+		Example: "  gondon cache prune\n" +
+			"  gondon cache prune --apply",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return pruneImages(cmd, newDockerClient, providers, apply)
@@ -135,7 +135,7 @@ func writePruneCandidates(
 	if apply {
 		return nil
 	}
-	_, err := fmt.Fprintln(output, "\nRun \"agbx cache prune --apply\" to remove these images.")
+	_, err := fmt.Fprintln(output, "\nRun \"gondon cache prune --apply\" to remove these images.")
 
 	return err
 }

@@ -3,8 +3,8 @@ package claude
 import (
 	_ "embed"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 const (
@@ -28,12 +28,12 @@ func (Provider) Help() provider.Help {
 	return provider.Help{
 		Short: "Run Claude Code in the configured container",
 		Long: "Run Claude Code in the prepared project environment. Arguments are passed " +
-			"through unchanged to Claude Code. Place agbx global flags before the provider " +
-			"name. Use agbx help claude for launcher help, or agbx claude --help for Claude " +
+			"through unchanged to Claude Code. Place gondon global flags before the provider " +
+			"name. Use gondon help claude for launcher help, or gondon claude --help for Claude " +
 			"Code help inside the container.",
-		Example: "  agbx claude\n" +
-			"  agbx claude -p \"Review the current changes\"\n" +
-			"  agbx --config /path/to/.agbx.yaml claude",
+		Example: "  gondon claude\n" +
+			"  gondon claude -p \"Review the current changes\"\n" +
+			"  gondon --config /path/to/.gondon.yaml claude",
 	}
 }
 
@@ -42,7 +42,7 @@ func (Provider) BuildRecipe(image config.Image) (provider.BuildRecipe, error) {
 }
 
 func (Provider) Command(args []string, mounts []config.Mount) ([]string, error) {
-	command := []string{"agbx-claude"}
+	command := []string{"gondon-claude"}
 	if len(mounts) > 0 {
 		command = append(command, "--add-dir", config.AdditionalMountDirectory)
 	}

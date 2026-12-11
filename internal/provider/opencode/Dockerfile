@@ -13,12 +13,12 @@ RUN printf '%s\n' \
         'if [ ! -e "$config_directory/service.json" ]; then' \
         '    printf "{\"disabled\":true}\n" > "$config_directory/service.json"' \
         'fi' \
-        'for config in /agbx/opencode/opencode.json /agbx/opencode/opencode.jsonc; do' \
+        'for config in /gondon/opencode/opencode.json /gondon/opencode/opencode.jsonc; do' \
         '    if [ -f "$config" ]; then' \
         '        export OPENCODE_CONFIG="$config"' \
         '        break' \
         '    fi' \
         'done' \
         'exec opencode "$@"' \
-        > /usr/local/bin/agbx-opencode && \
-    chmod 0755 /usr/local/bin/agbx-opencode
+        > /usr/local/bin/gondon-opencode && \
+    chmod 0755 /usr/local/bin/gondon-opencode

@@ -11,10 +11,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/cmd/internal/run"
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/docker"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/cmd/internal/run"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/docker"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 const (
@@ -32,7 +32,7 @@ func TestLearnCommandPrintsSuggestedProviderPolicy(t *testing.T) {
 	changeWorkingDirectory(t, directory)
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(learnConfig), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(learnConfig), 0o600),
 	)
 	t.Setenv("XDG_DATA_HOME", t.TempDir())
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
@@ -82,7 +82,7 @@ func TestLearnCommandPrintsSuggestionAfterProviderError(t *testing.T) {
 	changeWorkingDirectory(t, directory)
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(learnConfig), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(learnConfig), 0o600),
 	)
 	t.Setenv("XDG_DATA_HOME", t.TempDir())
 	t.Setenv("XDG_STATE_HOME", t.TempDir())

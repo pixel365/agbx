@@ -49,10 +49,10 @@ func TestImageBuildArgs(t *testing.T) {
 }
 
 func TestImageBuildLabelsCopiesValues(t *testing.T) {
-	labels := map[string]string{"io.agbx.managed": "true"}
+	labels := map[string]string{"io.gondon.managed": "true"}
 
 	buildLabels := imageBuildLabels(labels)
-	labels["io.agbx.managed"] = "false"
+	labels["io.gondon.managed"] = "false"
 
-	assert.Equal(t, map[string]string{"io.agbx.managed": "true"}, buildLabels)
+	assert.Equal(t, map[string]string{"io.gondon.managed": "true"}, buildLabels)
 }

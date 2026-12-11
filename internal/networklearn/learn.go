@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pixel365/agbx/internal/networkpolicy"
+	"github.com/pixel365/gondon/internal/networkpolicy"
 )
 
 type archive struct {

@@ -7,9 +7,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/pixel365/agbx/cmd/internal/commandconfig"
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/cmd/internal/commandconfig"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 const dockerPingTimeout = 5 * time.Second
@@ -31,11 +31,11 @@ func NewCheckCommand(
 	cmd := &cobra.Command{
 		Use:   "check",
 		Short: "Validate the configuration and Docker daemon",
-		Long: "Validate the selected agbx configuration and verify that the Docker daemon is " +
+		Long: "Validate the selected gondon configuration and verify that the Docker daemon is " +
 			"available. Use --verbose to also show the prepared-image status of each provider.",
-		Example: "  agbx check\n" +
-			"  agbx check --verbose\n" +
-			"  agbx --config /path/to/.agbx.yaml check",
+		Example: "  gondon check\n" +
+			"  gondon check --verbose\n" +
+			"  gondon --config /path/to/.gondon.yaml check",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			configuration, err := commandconfig.Load(cmd)

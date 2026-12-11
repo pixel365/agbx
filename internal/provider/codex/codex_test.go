@@ -6,12 +6,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 const (
-	binaryName   = "agbx-codex"
+	binaryName   = "gondon-codex"
 	helpArgument = "--help"
 )
 
@@ -76,5 +76,5 @@ func TestProviderHelp(t *testing.T) {
 	help := New().Help()
 
 	assert.Equal(t, "Run Codex in the configured container", help.Short)
-	assert.Contains(t, help.Example, "agbx codex login --device-auth")
+	assert.Contains(t, help.Example, "gondon codex login --device-auth")
 }

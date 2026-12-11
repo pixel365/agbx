@@ -1,14 +1,14 @@
-# agbx
+# GONDON (formerly agbx)
 
 Run coding agents in isolated, reproducible Docker project environments with
 controlled mounts and observable HTTP(S) egress.
 
-[![CI](https://github.com/pixel365/agbx/actions/workflows/go.yml/badge.svg?branch=main)](https://github.com/pixel365/agbx/actions/workflows/go.yml)
-[Releases](https://github.com/pixel365/agbx/releases/latest) ·
+[![CI](https://github.com/pixel365/gondon/actions/workflows/go.yml/badge.svg?branch=main)](https://github.com/pixel365/gondon/actions/workflows/go.yml)
+[Releases](https://github.com/pixel365/gondon/releases/latest) ·
 [Security](.github/SECURITY.md) ·
 [Contributing](CONTRIBUTING.md)
 
-`agbx` (Agent Box) runs coding agents in isolated Docker containers while
+`gondon` runs coding agents in isolated Docker containers while
 keeping the current project directory available as the agent workspace.
 
 Supported providers are [Claude Code](https://docs.anthropic.com/en/docs/claude-code),
@@ -17,7 +17,7 @@ Supported providers are [Claude Code](https://docs.anthropic.com/en/docs/claude-
 intentionally small and configuration-driven, so additional providers and setup
 steps can be added without changing the workflow.
 
-## Why agbx?
+## Why gondon?
 
 - **Isolated workspace** — the host project and explicitly configured mounts
   are available to an agent inside its prepared container.
@@ -37,24 +37,24 @@ Windows, use Docker Desktop configured for Linux containers.
 ## Installation
 
 Download the archive for your platform from
-[GitHub Releases](https://github.com/pixel365/agbx/releases/latest), extract
-it, and add the `agbx` binary to your `PATH`.
+[GitHub Releases](https://github.com/pixel365/gondon/releases/latest), extract
+it, and add the `gondon` binary to your `PATH`.
 
 Or install the latest released version with Go:
 
 ```sh
-go install github.com/pixel365/agbx@latest
+go install github.com/pixel365/gondon@latest
 ```
 
 Or build from source:
 
 ```sh
-git clone https://github.com/pixel365/agbx.git
-cd agbx
+git clone https://github.com/pixel365/gondon.git
+cd gondon
 make build
 ```
 
-The resulting binary is `./bin/agbx`.
+The resulting binary is `./bin/gondon`.
 
 Release archives include SHA-256 checksums, detached GPG signatures, and SPDX
 SBOMs. See [release verification](.github/SECURITY.md#verifying-a-release).
@@ -64,27 +64,28 @@ SBOMs. See [release verification](.github/SECURITY.md#verifying-a-release).
 From the root of the project you want an agent to work on:
 
 ```sh
-agbx init
-agbx check
-agbx claude
+gondon init
+gondon check
+gondon claude
+gondon opencode
 ```
 
 Replace `claude` with `codex` or `opencode` to start another provider.
 
-`init` opens an interactive wizard that creates `.agbx.yaml`. It can select a
+`init` opens an interactive wizard that creates `.gondon.yaml`. It can select a
 local Docker image, search Docker Hub, or accept an image reference manually.
 For non-`latest` Docker Hub tags, the wizard resolves and stores the image
 digest when possible.
 
 The first provider launch builds its image from the configured base image. It
 is cached locally; changing the base-image configuration or provider setup
-creates a new prepared image automatically. Use `agbx prepare <provider>` to
-prebuild it, or add `--force` to rebuild it explicitly. Use `agbx cache list`
-to see the current project's prepared images and other AGBX images stored
-locally. Images created by earlier AGBX versions remain visible as legacy or
+creates a new prepared image automatically. Use `gondon prepare <provider>` to
+prebuild it, or add `--force` to rebuild it explicitly. Use `gondon cache list`
+to see the current project's prepared images and other GONDON images stored
+locally. Images created by earlier GONDON versions remain visible as legacy or
 unattributed until they are prepared or launched again.
 
-Use `agbx cache prune` to review historical images that are no longer current
+Use `gondon cache prune` to review historical images that are no longer current
 for any known project. It only reports candidates by default; pass `--apply`
 to remove them. Unattributed images are never removed automatically.
 
@@ -101,17 +102,17 @@ SDKs, databases, or other specialized tools.
 By default, a provider command starts its prepared image interactively. The
 current directory is mounted read-write at a stable, configuration-specific path
 below `/workspace`; provider authentication state is shared between projects
-under `${XDG_DATA_HOME:-~/.local/share}/agbx/providers`. A provider and the
+under `${XDG_DATA_HOME:-~/.local/share}/gondon/providers`. A provider and the
 commands it executes can read all files available to its container user,
 including its shared provider state and authentication data.
 
 ## Configuration
 
-By default, `agbx` reads `.agbx.yaml` or `.agbx.yml` from the current
+By default, `gondon` reads `.gondon.yaml` or `.gondon.yml` from the current
 directory. Pass an explicit configuration file with `--config`:
 
 ```sh
-agbx --config /path/to/project/.agbx.yaml check
+gondon --config /path/to/project/.gondon.yaml check
 ```
 
 The minimal configuration selects the base image used to prepare a provider:
@@ -137,13 +138,13 @@ them only for that provider.
 ```yaml
 prepare:
   dockerfiles:
-    - ${HOME}/.config/agbx/dockerfiles/tools.Dockerfile
-    - ./docker/agbx.Dockerfile
+    - ${HOME}/.config/gondon/dockerfiles/tools.Dockerfile
+    - ./docker/gondon.Dockerfile
 
 providers:
   claude:
     dockerfiles:
-      - ./docker/agbx-claude.Dockerfile
+      - ./docker/gondon-claude.Dockerfile
 ```
 
 Each fragment is appended after the runtime and provider Dockerfiles. Use
@@ -153,7 +154,7 @@ context. Changing a fragment creates a new prepared image.
 
 ### Additional mounts
 
-Additional host paths can be mounted beneath `/agbx` in the container. A mount
+Additional host paths can be mounted beneath `/gondon` in the container. A mount
 may apply to every provider or only to one provider. Sources must already exist.
 Relative sources are resolved from the configuration file's directory, and
 environment variables use `${NAME}` syntax.
@@ -166,51 +167,51 @@ image:
 
 mounts:
   - source: ./docs
-    target: /agbx/docs
+    target: /gondon/docs
     read_only: true
   - source: ${HOME}/.agents/skills
-    target: /agbx/.agents/skills
+    target: /gondon/.agents/skills
     read_only: true
 
 providers:
   claude:
     mounts:
       - source: ${HOME}/.claude/CLAUDE.md
-        target: /agbx/CLAUDE.md
+        target: /gondon/CLAUDE.md
         read_only: true
       - source: ${HOME}/.claude/skills
-        target: /agbx/.claude/skills
+        target: /gondon/.claude/skills
         read_only: true
   opencode:
     mounts:
       - source: ${HOME}/.config/opencode/opencode.json
-        target: /agbx/opencode/opencode.json
+        target: /gondon/opencode/opencode.json
         read_only: true
 ```
 
-For Claude Code, any configured additional mount makes `/agbx` available as an
+For Claude Code, any configured additional mount makes `/gondon` available as an
 additional working directory. This lets Claude discover mounted instructions
 and skills. Provider-specific mounts are combined with shared mounts only for
 that provider.
 
-For Codex, `/agbx` is passed through `--add-dir`. Codex runs with
-`danger-full-access` inside the AGBX container because its nested
+For Codex, `/gondon` is passed through `--add-dir`. Codex runs with
+`danger-full-access` inside the GONDON container because its nested
 `bubblewrap` sandbox requires user namespaces that are not available in every
-Docker environment. The AGBX container remains the security boundary and
+Docker environment. The GONDON container remains the security boundary and
 enforces the configured read-only mount permissions.
 
-On the first `agbx codex`, Codex uses device authentication: open the
+On the first `gondon codex`, Codex uses device authentication: open the
 displayed link on the host and enter its one-time code. This avoids the browser
 redirect callback being sent into the container. Explicit `login` and `logout`
-commands remain available through `agbx codex <command>`.
+commands remain available through `gondon codex <command>`.
 
-For OpenCode 2, mount an external configuration at `/agbx/opencode/opencode.json`
-or `/agbx/opencode/opencode.jsonc`. The launcher selects it through
+For OpenCode 2, mount an external configuration at `/gondon/opencode/opencode.json`
+or `/gondon/opencode/opencode.jsonc`. The launcher selects it through
 `OPENCODE_CONFIG`; `.json` takes precedence when both exist. Project configuration
 keeps OpenCode's normal discovery and precedence. API keys can be supplied in the
 mounted configuration or through `{file:...}` references to separately mounted
 files; relative paths resolve from the configuration's directory. Account sign-in
-is available through `agbx opencode auth login`.
+is available through `gondon opencode auth login`.
 
 For a new OpenCode provider home, the launcher disables the shared background
 service through `service.json`, so commands use private servers inside their
@@ -220,25 +221,25 @@ disabled; rebuilding the prepared image installs the pinned version.
 Arguments after a provider name are passed through unchanged, including flags:
 
 ```sh
-agbx claude --dangerously-skip-permissions
-agbx codex --no-alt-screen
+gondon claude --dangerously-skip-permissions
+gondon codex --no-alt-screen
 ```
 
 For a one-off prompt, use each provider's non-interactive mode. Codex also
 accepts an initial prompt in its interactive mode:
 
 ```sh
-agbx claude -p "describe this project"
-agbx codex "describe this project"
-agbx codex exec "describe this project"
-agbx opencode run "describe this project"
+gondon claude -p "describe this project"
+gondon codex "describe this project"
+gondon codex exec "describe this project"
+gondon opencode run "describe this project"
 ```
 
-Use `agbx help <provider>` for launcher help. Global flags remain before the
-provider name, for example `agbx --config /path/to/.agbx.yaml claude`.
+Use `gondon help <provider>` for launcher help. Global flags remain before the
+provider name, for example `gondon --config /path/to/.gondon.yaml claude`.
 
 `read_only` defaults to `true`. Mount targets must be absolute paths within
-`/agbx`; overlapping targets are rejected.
+`/gondon`; overlapping targets are rejected.
 
 ### Environment variables
 
@@ -254,10 +255,10 @@ providers:
 ```
 
 Replace `<provider>` with the provider name and export the listed variables in
-the shell that starts AGBX. Their values are read on every launch and forwarded
+the shell that starts GONDON. Their values are read on every launch and forwarded
 to the selected provider's container. Unset variables cause an error; explicitly
 empty values are preserved. Values are not stored in the configuration or
-prepared images. AGBX-managed variables, such as `HOME` and active network proxy
+prepared images. GONDON-managed variables, such as `HOME` and active network proxy
 settings, cannot be overridden.
 
 ### Network policy
@@ -300,13 +301,13 @@ Use `network learn` to run a provider with temporary audit logging and print a
 suggested provider allowlist after the provider exits:
 
 ```sh
-agbx network learn claude
+gondon network learn claude
 ```
 
 The command intentionally ignores the configured network policy while learning,
 so it can observe all HTTP(S) and WebSocket destinations. It applies configured
 `network.audit.redact` settings, removes its temporary flow files after reading
-them, and never changes `.agbx.yaml`. If the provider exits with an error after
+them, and never changes `.gondon.yaml`. If the provider exits with an error after
 producing flows, the command still prints its suggestion and returns the
 provider error.
 
@@ -328,7 +329,7 @@ choose a host directory for its logs:
 ```yaml
 network:
   audit:
-    log_directory: ${HOME}/.local/state/agbx/network/logs/my-project
+    log_directory: ${HOME}/.local/state/gondon/network/logs/my-project
     retention:
       max_runs: 20
       max_age: 168h
@@ -341,20 +342,20 @@ network:
         - api_key
 ```
 
-`agbx` creates an isolated Docker network for the agent and starts an
+`gondon` creates an isolated Docker network for the agent and starts an
 intercepting proxy as its network peer. Every audited run gets a separate
 timestamped subdirectory. The proxy records both an
 incremental `flows.mitm` file and `flows.har` when the run ends. Its diagnostic
 output is written to `proxy.log`. Its local CA is trusted only inside the agent
 container; the private key is stored under
-`${XDG_STATE_HOME:-~/.local/state}/agbx/network` with private permissions and
+`${XDG_STATE_HOME:-~/.local/state}/gondon/network` with private permissions and
 is mounted only into the proxy container.
 
 `retention.max_runs` keeps the newest number of audited runs, while
 `retention.max_age` deletes runs older than a Go duration. Either limit can be
 omitted; `max_runs: 0` also disables the count limit. Cleanup happens when a
 new audit starts and only considers timestamped run directories created by
-`agbx`.
+`gondon`.
 
 `redact.headers` replaces matching request-header values with `[REDACTED]`;
 matching is case-insensitive. `redact.query_parameters` replaces matching
@@ -365,25 +366,25 @@ Normal proxy flow output is disabled, so `proxy.log` is limited to proxy
 diagnostics.
 
 The first audited or policy-controlled run pulls the pinned `mitmproxy` image.
-It also prepares a new provider image automatically when the current agbx
+It also prepares a new provider image automatically when the current gondon
 runtime requires one. Start with audit alone to inspect the actual destinations
 used by a provider before adopting a strict `default: deny` policy.
 
 ## Commands
 
-| Command                                        | Description                                                      |
-| ---------------------------------------------- | ---------------------------------------------------------------- |
-| `agbx init`                                    | Interactively create `.agbx.yaml` in the current directory.      |
-| `agbx check [-v]`                              | Validate the configuration and check Docker daemon availability. |
-| `agbx prepare <provider> [--force]`            | Prebuild an image; `--force` rebuilds an existing one.           |
-| `agbx cache list`                              | List prepared images associated with the current project.        |
-| `agbx cache prune [--apply]`                   | Review or remove unused historical prepared images.              |
-| `agbx network learn <provider> [arguments...]` | Observe destinations and print a suggested provider allowlist.   |
-| `agbx <provider> [arguments...]`               | Start a provider, preparing its image when needed.               |
-| `agbx version [-v]`                            | Print version metadata.                                          |
+| Command                                          | Description                                                      |
+| ------------------------------------------------ | ---------------------------------------------------------------- |
+| `gondon init`                                    | Interactively create `.gondon.yaml` in the current directory.    |
+| `gondon check [-v]`                              | Validate the configuration and check Docker daemon availability. |
+| `gondon prepare <provider> [--force]`            | Prebuild an image; `--force` rebuilds an existing one.           |
+| `gondon cache list`                              | List prepared images associated with the current project.        |
+| `gondon cache prune [--apply]`                   | Review or remove unused historical prepared images.              |
+| `gondon network learn <provider> [arguments...]` | Observe destinations and print a suggested provider allowlist.   |
+| `gondon <provider> [arguments...]`               | Start a provider, preparing its image when needed.               |
+| `gondon version [-v]`                            | Print version metadata.                                          |
 
-Run `agbx <command> --help` for built-in command options, or
-`agbx help <provider>` for launcher help.
+Run `gondon <command> --help` for built-in command options, or
+`gondon help <provider>` for launcher help.
 
 ## Development
 
@@ -392,7 +393,7 @@ Makefile provides common development commands; run `make help` to list them.
 
 ## Security model
 
-AGBX configures provider containers with no-new-privileges; normal provider
+GONDON configures provider containers with no-new-privileges; normal provider
 runs also drop all Linux capabilities. A network-proxied provider starts as root
 to install the network proxy's CA, then drops to the configured user and clears
 all Linux capability sets before starting the agent.

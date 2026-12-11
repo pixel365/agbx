@@ -1,20 +1,21 @@
 version: 2
+project_name: gondon
 
 builds:
-  - id: agbx
+  - id: gondon
     main: ./main.go
-    binary: agbx
+    binary: gondon
     goos: [linux, darwin, windows]
     goarch: [amd64, arm64]
     ldflags:
       - "-s -w"
-      - "-X github.com/pixel365/agbx/cmd/internal/version.version={{.Tag}}"
-      - "-X github.com/pixel365/agbx/cmd/internal/version.commit={{.ShortCommit}}"
-      - "-X github.com/pixel365/agbx/cmd/internal/version.releaseDate={{.Date}}"
+      - "-X github.com/pixel365/gondon/cmd/internal/version.version={{.Tag}}"
+      - "-X github.com/pixel365/gondon/cmd/internal/version.commit={{.ShortCommit}}"
+      - "-X github.com/pixel365/gondon/cmd/internal/version.releaseDate={{.Date}}"
 
 archives:
-  - id: agbx
-    ids: [agbx]
+  - id: gondon
+    ids: [gondon]
     formats: ["tar.gz"]
     format_overrides:
       - goos: windows
@@ -42,7 +43,7 @@ checksum:
 release:
   github:
     owner: pixel365
-    name: agbx
+    name: gondon
   draft: false
 
 signs:

@@ -12,13 +12,13 @@ import (
 
 const (
 	cacheProviderName = "claude"
-	cacheFirstImage   = "agbx/prepared-claude:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-	cacheSecondImage  = "agbx/prepared-claude:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+	cacheFirstImage   = "gondon/prepared-claude:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	cacheSecondImage  = "gondon/prepared-claude:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 )
 
 func TestRecordTracksCurrentAndHistoricalImages(t *testing.T) {
 	directory := t.TempDir()
-	configFile := filepath.Join(directory, ".agbx.yaml")
+	configFile := filepath.Join(directory, ".gondon.yaml")
 	require.NoError(t, os.WriteFile(configFile, nil, 0o600))
 	t.Setenv(stateHomeEnvironmentVariable, t.TempDir())
 
@@ -43,7 +43,7 @@ func TestRecordTracksCurrentAndHistoricalImages(t *testing.T) {
 }
 
 func TestLoadReturnsEmptyProjectForMissingIndex(t *testing.T) {
-	configFile := filepath.Join(t.TempDir(), ".agbx.yaml")
+	configFile := filepath.Join(t.TempDir(), ".gondon.yaml")
 	require.NoError(t, os.WriteFile(configFile, nil, 0o600))
 	t.Setenv(stateHomeEnvironmentVariable, t.TempDir())
 

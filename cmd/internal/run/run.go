@@ -12,13 +12,13 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/pixel365/agbx/cmd/internal/commandconfig"
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/docker"
-	"github.com/pixel365/agbx/internal/networkproxy"
-	"github.com/pixel365/agbx/internal/preparedcache"
-	"github.com/pixel365/agbx/internal/project"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/cmd/internal/commandconfig"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/docker"
+	"github.com/pixel365/gondon/internal/networkproxy"
+	"github.com/pixel365/gondon/internal/preparedcache"
+	"github.com/pixel365/gondon/internal/project"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 type DockerClient interface {
@@ -255,7 +255,7 @@ func providerStateDirectory(providerName string) (string, error) {
 		dataHome = filepath.Join(home, ".local", "share")
 	}
 
-	directory := filepath.Join(dataHome, "agbx", "providers", providerName)
+	directory := filepath.Join(dataHome, "gondon", "providers", providerName)
 	directory = filepath.Clean(directory)
 
 	// #nosec G703 -- providerName was validated as a single path component above.

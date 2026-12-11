@@ -10,16 +10,16 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/docker"
-	"github.com/pixel365/agbx/internal/preparedcache"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/docker"
+	"github.com/pixel365/gondon/internal/preparedcache"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 func TestListCommandListsProjectAndUnattributedImages(t *testing.T) {
 	directory := t.TempDir()
 	changeWorkingDirectory(t, directory)
-	configFile := filepath.Join(directory, ".agbx.yaml")
+	configFile := filepath.Join(directory, ".gondon.yaml")
 	require.NoError(t, os.WriteFile(configFile, []byte(cacheConfig), 0o600))
 	require.NoError(t, preparedcache.Record(configFile, cacheProvider, cacheHistoricalImage))
 
@@ -77,7 +77,7 @@ func TestListCommandShowsEmptyProjectCache(t *testing.T) {
 	changeWorkingDirectory(t, directory)
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(cacheConfig), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(cacheConfig), 0o600),
 	)
 	providers := provider.NewRegistry()
 	require.NoError(t, providers.Register(cacheTestProvider{}))

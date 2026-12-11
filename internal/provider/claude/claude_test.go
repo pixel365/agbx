@@ -6,8 +6,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 const helpArgument = "--help"
@@ -29,7 +29,7 @@ func TestProviderCommand(t *testing.T) {
 	command, err := New().Command([]string{helpArgument}, nil)
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{"agbx-claude", helpArgument}, command)
+	assert.Equal(t, []string{"gondon-claude", helpArgument}, command)
 }
 
 func TestProviderCommandAddsAdditionalMountDirectory(t *testing.T) {
@@ -41,7 +41,7 @@ func TestProviderCommandAddsAdditionalMountDirectory(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(
 		t,
-		[]string{"agbx-claude", "--add-dir", config.AdditionalMountDirectory, helpArgument},
+		[]string{"gondon-claude", "--add-dir", config.AdditionalMountDirectory, helpArgument},
 		command,
 	)
 }
@@ -50,5 +50,5 @@ func TestProviderHelp(t *testing.T) {
 	help := New().Help()
 
 	assert.Equal(t, "Run Claude Code in the configured container", help.Short)
-	assert.Contains(t, help.Example, "agbx claude -p")
+	assert.Contains(t, help.Example, "gondon claude -p")
 }

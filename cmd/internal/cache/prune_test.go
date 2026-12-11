@@ -9,16 +9,16 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/docker"
-	"github.com/pixel365/agbx/internal/preparedcache"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/docker"
+	"github.com/pixel365/gondon/internal/preparedcache"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 func TestPruneCommandListsAndRemovesHistoricalImages(t *testing.T) {
 	directory := t.TempDir()
 	changeWorkingDirectory(t, directory)
-	configFile := filepath.Join(directory, ".agbx.yaml")
+	configFile := filepath.Join(directory, ".gondon.yaml")
 	require.NoError(t, os.WriteFile(configFile, []byte(cacheConfig), 0o600))
 	image := config.Image{Name: cacheImageName, Tag: cacheImageTag, Digest: cacheImageDigest}
 	recipe := provider.BuildRecipe{Dockerfile: "FROM " + image.Reference()}
@@ -40,7 +40,7 @@ func TestPruneCommandListsAndRemovesHistoricalImages(t *testing.T) {
 	require.NoError(t, command.ExecuteContext(t.Context()))
 	assert.Contains(t, output.String(), "Historical images eligible for removal: 1")
 	assert.Contains(t, output.String(), cacheHistoricalImage)
-	assert.Contains(t, output.String(), "agbx cache prune --apply")
+	assert.Contains(t, output.String(), "gondon cache prune --apply")
 	assert.Empty(t, dockerClient.removed)
 
 	command = NewPruneCommand(newDockerClient(dockerClient), providers)

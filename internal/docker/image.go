@@ -9,7 +9,7 @@ import (
 	"github.com/distribution/reference"
 	mobyclient "github.com/moby/moby/client"
 
-	"github.com/pixel365/agbx/internal/preparedimage"
+	"github.com/pixel365/gondon/internal/preparedimage"
 )
 
 const imageSearchLimit = 25

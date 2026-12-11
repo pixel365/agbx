@@ -19,10 +19,10 @@ func NewVersionCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "version",
 		Short: "Print version",
-		Long: "Print the agbx version. Use --verbose to include the commit, release date, Go " +
+		Long: "Print the gondon version. Use --verbose to include the commit, release date, Go " +
 			"version, and platform.",
-		Example: "  agbx version\n" +
-			"  agbx version --verbose",
+		Example: "  gondon version\n" +
+			"  gondon version --verbose",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if !verbose {

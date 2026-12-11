@@ -15,5 +15,5 @@ RUN printf '%s\n' \
         '    rtk init --global --hook-only --auto-patch' \
         'fi' \
         'exec claude "$@"' \
-        > /usr/local/bin/agbx-claude && \
-    chmod 0755 /usr/local/bin/agbx-claude
+        > /usr/local/bin/gondon-claude && \
+    chmod 0755 /usr/local/bin/gondon-claude

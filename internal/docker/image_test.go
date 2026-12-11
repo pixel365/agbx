@@ -12,16 +12,16 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/preparedimage"
+	"github.com/pixel365/gondon/internal/preparedimage"
 )
 
 const (
 	exampleImage          = "example/image"
 	preparedImageHash     = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 	preparedImageDigest   = "sha256:" + preparedImageHash
-	preparedClaudeImage   = "agbx/prepared-claude:" + preparedImageHash
-	preparedCodexImage    = "agbx/prepared-codex:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-	legacyPreparedImage   = "agbx/prepared-claude:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+	preparedClaudeImage   = "gondon/prepared-claude:" + preparedImageHash
+	preparedCodexImage    = "gondon/prepared-codex:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+	legacyPreparedImage   = "gondon/prepared-claude:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
 	preparedImageID       = "sha256:prepared"
 	untaggedPreparedImage = "sha256:untagged"
 )

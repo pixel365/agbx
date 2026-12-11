@@ -13,10 +13,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/docker"
-	"github.com/pixel365/agbx/internal/provider/claude"
-	"github.com/pixel365/agbx/internal/provider/codex"
-	"github.com/pixel365/agbx/internal/provider/opencode"
+	"github.com/pixel365/gondon/internal/docker"
+	"github.com/pixel365/gondon/internal/provider/claude"
+	"github.com/pixel365/gondon/internal/provider/codex"
+	"github.com/pixel365/gondon/internal/provider/opencode"
 )
 
 const (
@@ -85,7 +85,7 @@ func TestRootCommandChecksDefaultConfigFile(t *testing.T) {
 	changeWorkingDirectory(t, directory)
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(validConfig), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(validConfig), 0o600),
 	)
 
 	var out bytes.Buffer
@@ -116,7 +116,7 @@ func TestRootCommandRunsProviderAtTopLevel(t *testing.T) {
 	t.Setenv("XDG_DATA_HOME", t.TempDir())
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(validConfig), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(validConfig), 0o600),
 	)
 
 	cmd := newRootCommand(availableDockerClientFactory)
@@ -133,7 +133,7 @@ func TestRootCommandShowsProviderHelp(t *testing.T) {
 
 	require.NoError(t, cmd.Execute())
 	assert.Contains(t, out.String(), "Run Claude Code in the prepared project environment")
-	assert.Contains(t, out.String(), "agbx claude -p")
+	assert.Contains(t, out.String(), "gondon claude -p")
 }
 
 func TestRootCommandShowsGroupedHelp(t *testing.T) {
@@ -148,7 +148,7 @@ func TestRootCommandShowsGroupedHelp(t *testing.T) {
 	assert.Contains(t, out.String(), "Network access:")
 	assert.Contains(t, out.String(), "Providers:")
 	assert.Contains(t, out.String(), "Information:")
-	assert.Contains(t, out.String(), "agbx claude")
+	assert.Contains(t, out.String(), "gondon claude")
 }
 
 func TestRootCommandsDescribeThemselves(t *testing.T) {
@@ -175,7 +175,7 @@ func TestRootCommandShowsNetworkLearnHelp(t *testing.T) {
 
 	require.NoError(t, cmd.Execute())
 	assert.Contains(t, out.String(), "Run a provider with temporary network audit logging")
-	assert.Contains(t, out.String(), "agbx network learn claude")
+	assert.Contains(t, out.String(), "gondon network learn claude")
 }
 
 func TestRootCommandShowsCacheListHelp(t *testing.T) {
@@ -186,7 +186,7 @@ func TestRootCommandShowsCacheListHelp(t *testing.T) {
 
 	require.NoError(t, cmd.Execute())
 	assert.Contains(t, out.String(), "List prepared images associated with the selected project")
-	assert.Contains(t, out.String(), "agbx cache list")
+	assert.Contains(t, out.String(), "gondon cache list")
 }
 
 func TestRootCommandRejectsMissingDefaultConfigFile(t *testing.T) {
@@ -204,7 +204,7 @@ func TestRootCommandRejectsUnavailableDockerDaemon(t *testing.T) {
 	changeWorkingDirectory(t, directory)
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(validConfig), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(validConfig), 0o600),
 	)
 
 	cmd := newRootCommand(unavailableDockerClientFactory)

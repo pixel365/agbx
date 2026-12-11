@@ -15,15 +15,15 @@ import (
 	mobyclient "github.com/moby/moby/client"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/networkproxy"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/networkproxy"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 const (
-	securityTestImageRepository = "agbx/security-test"
+	securityTestImageRepository = "gondon/security-test"
 	securityTestRuntimeUser     = "1234:1234"
-	securityTestDirectoryPrefix = ".agbx-security-test-"
+	securityTestDirectoryPrefix = ".gondon-security-test-"
 	securityStateFileName       = "security-state"
 	securityStateCommand        = `printf 'UID:\t'; id -u
 printf 'GID:\t'; id -g

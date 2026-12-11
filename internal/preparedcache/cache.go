@@ -9,12 +9,12 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/pixel365/agbx/internal/project"
+	"github.com/pixel365/gondon/internal/project"
 )
 
 const (
 	stateHomeEnvironmentVariable = "XDG_STATE_HOME"
-	stateDirectoryName           = "agbx"
+	stateDirectoryName           = "gondon"
 	projectsDirectoryName        = "projects"
 	indexFileName                = "prepared-images.json"
 	indexVersion                 = 1
@@ -150,7 +150,7 @@ func save(configFile string, index Project) error {
 	}
 	temporaryPath := temporary.Name()
 	defer func() {
-		// #nosec G703 -- temporaryPath is returned by os.CreateTemp in agbx's private state directory.
+		// #nosec G703 -- temporaryPath is returned by os.CreateTemp in gondon's private state directory.
 		_ = os.Remove(temporaryPath)
 	}()
 	if err := temporary.Chmod(0o600); err != nil {
@@ -226,7 +226,7 @@ func addProjectReferences(references ImageReferences, index Project) {
 }
 
 func readProject(indexPath string) (Project, bool, error) {
-	// #nosec G304 -- The path is created from agbx's private state directory and a project ID.
+	// #nosec G304 -- The path is created from gondon's private state directory and a project ID.
 	contents, err := os.ReadFile(indexPath)
 	if errors.Is(err, fs.ErrNotExist) {
 		return Project{}, false, nil

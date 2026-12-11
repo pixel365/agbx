@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/networkpolicy"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/networkpolicy"
 )
 
 const (
@@ -33,7 +33,7 @@ func TestSetupCreatesCertificateAndLogDirectory(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotEqual(t, logDirectory, settings.LogDirectory)
 	assert.Equal(t, logDirectory, filepath.Dir(settings.LogDirectory))
-	assert.Equal(t, filepath.Join(stateHome, "agbx", caDirectoryName), settings.ProxyConfigPath)
+	assert.Equal(t, filepath.Join(stateHome, "gondon", caDirectoryName), settings.ProxyConfigPath)
 	assert.Equal(
 		t,
 		filepath.Join(settings.ProxyConfigPath, certificateFileName),

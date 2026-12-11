@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/config"
+	"github.com/pixel365/gondon/internal/config"
 )
 
 func TestWizardRunsAllSteps(t *testing.T) {

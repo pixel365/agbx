@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/networkpolicy"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/networkpolicy"
 )
 
 const (
@@ -160,13 +160,13 @@ func SetupTemporaryAudit(redaction config.AuditRedaction) (Settings, func() erro
 	if err != nil {
 		return Settings{}, nil, err
 	}
-	// #nosec G703 -- The directory is created in agbx's private network proxy state.
+	// #nosec G703 -- The directory is created in gondon's private network proxy state.
 	directory, err := os.MkdirTemp(proxyConfigPath, temporaryAuditDirectoryPattern)
 	if err != nil {
 		return Settings{}, nil, fmt.Errorf("create temporary network audit directory: %w", err)
 	}
 	cleanup := func() error {
-		// #nosec G703 -- The directory was created by agbx in its private network proxy state.
+		// #nosec G703 -- The directory was created by gondon in its private network proxy state.
 		return os.RemoveAll(directory)
 	}
 	settings, err := Setup(&config.AuditConfig{
@@ -221,7 +221,7 @@ func createPolicyScript(directory string, policy networkpolicy.Policy) (string, 
 		return "", fmt.Errorf("encode denied network policy hosts: %w", err)
 	}
 	script := fmt.Sprintf(policyScriptTemplate, policy.Default, allowedHosts, deniedHosts)
-	// #nosec G703 -- The directory is agbx's private network proxy state directory.
+	// #nosec G703 -- The directory is gondon's private network proxy state directory.
 	file, err := os.CreateTemp(directory, policyScriptPattern)
 	if err != nil {
 		return "", fmt.Errorf("create network policy script: %w", err)
@@ -457,7 +457,7 @@ func removeExcessRuns(runDirectories []runDirectory, currentDirectory string, ma
 }
 
 func removeRunDirectory(directory string) error {
-	// #nosec G703 -- The path is a validated direct child using agbx's run-directory format.
+	// #nosec G703 -- The path is a validated direct child using gondon's run-directory format.
 	if err := os.RemoveAll(directory); err != nil {
 		return fmt.Errorf("remove network audit run directory %q: %w", directory, err)
 	}
@@ -492,7 +492,7 @@ func proxyConfigDirectory() (string, error) {
 
 		stateHome = filepath.Join(home, ".local", "state")
 	}
-	directory := filepath.Join(stateHome, "agbx", caDirectoryName)
+	directory := filepath.Join(stateHome, "gondon", caDirectoryName)
 	if err := ensureDirectory(directory); err != nil {
 		return "", fmt.Errorf("create network audit state directory %q: %w", directory, err)
 	}
@@ -596,7 +596,7 @@ func newCertificateAuthority() ([]byte, []byte, error) {
 		NotAfter:              time.Now().AddDate(10, 0, 0),
 		NotBefore:             time.Now().Add(-time.Hour),
 		SerialNumber:          serialNumber,
-		Subject:               pkix.Name{CommonName: "agbx network audit"},
+		Subject:               pkix.Name{CommonName: "gondon network audit"},
 	}
 	certificateDER, err := x509.CreateCertificate(
 		rand.Reader,

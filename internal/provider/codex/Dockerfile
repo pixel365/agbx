@@ -14,5 +14,5 @@ RUN printf '%s\n' \
         '    codex login --device-auth' \
         'fi' \
         'exec codex "$@"' \
-        > /usr/local/bin/agbx-codex && \
-    chmod 0755 /usr/local/bin/agbx-codex
+        > /usr/local/bin/gondon-codex && \
+    chmod 0755 /usr/local/bin/gondon-codex

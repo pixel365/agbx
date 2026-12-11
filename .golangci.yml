@@ -78,6 +78,6 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/pixel365/agbx
+        - github.com/pixel365/gondon
     golines:
       max-len: 120

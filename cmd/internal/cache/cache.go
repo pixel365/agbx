@@ -9,9 +9,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/docker"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/docker"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 type DockerClient interface {
@@ -33,10 +33,10 @@ func NewCacheCommand(
 ) *cobra.Command {
 	command := &cobra.Command{
 		Use:   "cache",
-		Short: "Inspect local agbx cache",
+		Short: "Inspect local gondon cache",
 		Long: "Inspect prepared provider images stored by Docker. Use cache list to see the " +
-			"images associated with the selected project and other AGBX images on the host.",
-		Example: "  agbx cache list",
+			"images associated with the selected project and other GONDON images on the host.",
+		Example: "  gondon cache list",
 		Args:    cobra.NoArgs,
 	}
 	command.AddCommand(

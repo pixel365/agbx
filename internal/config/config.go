@@ -13,15 +13,17 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"github.com/pixel365/agbx/internal/networkpolicy"
+	"github.com/pixel365/gondon/internal/networkpolicy"
 )
 
 const (
-	defaultYAMLFileName = ".agbx.yaml"
-	defaultYMLFileName  = ".agbx.yml"
+	defaultYAMLFileName = ".gondon.yaml"
+	defaultYMLFileName  = ".gondon.yml"
+	legacyYAMLFileName  = ".agbx.yaml"
+	legacyYMLFileName   = ".agbx.yml"
 	currentVersion      = 1
 
-	AdditionalMountDirectory = "/agbx"
+	AdditionalMountDirectory = "/gondon"
 )
 
 var ErrNotFound = errors.New("config file not found")
@@ -547,7 +549,7 @@ func LoadDefault(directory string) (Config, error) {
 }
 
 func LoadDefaultWithPath(directory string) (Config, string, error) {
-	for _, fileName := range []string{defaultYAMLFileName, defaultYMLFileName} {
+	for _, fileName := range []string{defaultYAMLFileName, defaultYMLFileName, legacyYAMLFileName, legacyYMLFileName} {
 		filePath := filepath.Join(directory, fileName)
 		// Check the configuration file itself before loading it. Load can return
 		// fs.ErrNotExist for a path referenced from an otherwise present config.

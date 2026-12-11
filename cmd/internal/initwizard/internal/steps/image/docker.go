@@ -3,7 +3,7 @@ package image
 import (
 	"context"
 
-	"github.com/pixel365/agbx/internal/docker"
+	"github.com/pixel365/gondon/internal/docker"
 )
 
 type dockerClient interface {

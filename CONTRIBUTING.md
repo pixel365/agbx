@@ -1,6 +1,6 @@
-# Contributing to agbx
+# Contributing to gondon
 
-Thank you for your interest in contributing to [agbx](https://github.com/pixel365/agbx)! Please follow these guidelines to ensure your contributions are helpful and easy to integrate.
+Thank you for your interest in contributing to [gondon](https://github.com/pixel365/gondon)! Please follow these guidelines to ensure your contributions are helpful and easy to integrate.
 
 ## General Guidelines
 
@@ -46,4 +46,4 @@ Thank you for your interest in contributing to [agbx](https://github.com/pixel36
 - Provide a clear problem description with examples if possible.
 - For bugs, include your Go version, system details, reproduction steps, and expected behavior.
 
-Thank you for contributing to [agbx](https://github.com/pixel365/agbx)! 🚀
+Thank you for contributing to [gondon](https://github.com/pixel365/gondon)! 🚀

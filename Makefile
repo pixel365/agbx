@@ -1,11 +1,11 @@
 GO_CONTENT := ./main.go ./cmd ./internal
-BINARY_NAME := agbx
+BINARY_NAME := gondon
 
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 RELEASE_DATE ?= $(shell git log -1 --format=%cI 2>/dev/null || echo unknown)
 
-VERSION_PKG := github.com/pixel365/agbx/cmd/internal/version
+VERSION_PKG := github.com/pixel365/gondon/cmd/internal/version
 LDFLAGS := -s -w \
 	-X $(VERSION_PKG).version=$(VERSION) \
 	-X $(VERSION_PKG).commit=$(COMMIT) \
@@ -22,7 +22,7 @@ formatters: goimports gofmt golines fix
 ## check: Run linting, static checks, and tests
 check: lint vet test govulncheck
 
-## build: Build the agbx binary
+## build: Build the gondon binary
 build:
 	go $@ -trimpath -ldflags "$(LDFLAGS)" -o ./bin/$(BINARY_NAME) ./main.go
 
@@ -52,7 +52,7 @@ fieldalignment:
 
 ## goimports: Format imports
 goimports:
-	@go tool $@ -w -local github.com/pixel365/agbx $(GO_CONTENT)
+	@go tool $@ -w -local github.com/pixel365/gondon $(GO_CONTENT)
 
 ## golines: Wrap long Go source lines
 golines:

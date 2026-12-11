@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pixel365/agbx/internal/config"
+	"github.com/pixel365/gondon/internal/config"
 )
 
 var (
@@ -41,9 +41,9 @@ func HelpFor(selectedProvider Provider) Help {
 	return Help{
 		Short: "Run " + providerName + " in the configured container",
 		Long: "Run the provider in the prepared project environment. Arguments are passed " +
-			"through to the provider without being parsed by agbx. Place global flags before " +
-			"the provider name, for example: agbx --config /path/to/.agbx.yaml " + providerName + ".",
-		Example: "  agbx " + providerName,
+			"through to the provider without being parsed by gondon. Place global flags before " +
+			"the provider name, for example: gondon --config /path/to/.gondon.yaml " + providerName + ".",
+		Example: "  gondon " + providerName,
 	}
 }
 

@@ -8,12 +8,12 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/pixel365/agbx/cmd/internal/run"
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/docker"
-	learn "github.com/pixel365/agbx/internal/networklearn"
-	"github.com/pixel365/agbx/internal/networkproxy"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/cmd/internal/run"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/docker"
+	learn "github.com/pixel365/gondon/internal/networklearn"
+	"github.com/pixel365/gondon/internal/networkproxy"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 const flowsFileName = "flows.har"
@@ -27,7 +27,7 @@ func NewNetworkCommand(
 		Short: "Manage provider network access",
 		Long: "Manage the network controls applied to providers. Use network learn to observe " +
 			"the destinations used by a provider and generate an allowlist suggestion.",
-		Example: "  agbx network learn claude",
+		Example: "  gondon network learn claude",
 		Args:    cobra.NoArgs,
 	}
 	command.AddCommand(NewLearnCommand(newDockerClient, providers))
@@ -46,8 +46,8 @@ func NewLearnCommand(
 			"allowlist after it exits. The configured network policy is ignored while learning; " +
 			"temporary audit data is removed after the suggestion is printed. Arguments after the " +
 			"provider name are passed through to the provider.",
-		Example: "  agbx network learn claude\n" +
-			"  agbx network learn codex \"Review this repository\"",
+		Example: "  gondon network learn claude\n" +
+			"  gondon network learn codex \"Review this repository\"",
 		Args:               cobra.MinimumNArgs(1),
 		DisableFlagParsing: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -130,7 +130,7 @@ func auditRedaction(configuration config.Config) config.AuditRedaction {
 
 func readDestinations(directory string) ([]string, error) {
 	filePath := filepath.Join(directory, flowsFileName)
-	// #nosec G304 -- The file is created in agbx's private temporary network audit directory.
+	// #nosec G304 -- The file is created in gondon's private temporary network audit directory.
 	file, err := os.Open(filePath)
 	if err != nil {
 		return nil, fmt.Errorf("read network learn flows %q: %w", filePath, err)

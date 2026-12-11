@@ -11,14 +11,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/docker"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/docker"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 const (
 	providerName   = "claude"
-	dockerfileName = "agbx.Dockerfile"
+	dockerfileName = "gondon.Dockerfile"
 	validConfig    = "version: 1\nimage:\n  name: example/image\n  tag: 1.0\n  digest: sha256:abc\n"
 )
 
@@ -44,7 +44,7 @@ func TestPrepareCommandBuildsRegisteredProvider(t *testing.T) {
 	changeWorkingDirectory(t, directory)
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(validConfig), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(validConfig), 0o600),
 	)
 
 	providers := provider.NewRegistry()
@@ -94,7 +94,7 @@ func TestPrepareCommandAppendsConfiguredDockerfiles(t *testing.T) {
 	contents := validConfig + "prepare:\n  dockerfiles:\n    - " + dockerfileName + "\n"
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(contents), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(contents), 0o600),
 	)
 
 	providers := provider.NewRegistry()
@@ -117,7 +117,7 @@ func TestPrepareCommandSkipsExistingImage(t *testing.T) {
 	changeWorkingDirectory(t, directory)
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(validConfig), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(validConfig), 0o600),
 	)
 
 	providers := provider.NewRegistry()
@@ -142,7 +142,7 @@ func TestPrepareCommandForceBuildsExistingImage(t *testing.T) {
 	changeWorkingDirectory(t, directory)
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(validConfig), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(validConfig), 0o600),
 	)
 
 	providers := provider.NewRegistry()

@@ -8,15 +8,15 @@ import (
 )
 
 const (
-	managedLabel   = "io.agbx.managed"
-	kindLabel      = "io.agbx.kind"
-	providerLabel  = "io.agbx.provider"
-	referenceLabel = "io.agbx.reference"
+	managedLabel   = "io.gondon.managed"
+	kindLabel      = "io.gondon.kind"
+	providerLabel  = "io.gondon.provider"
+	referenceLabel = "io.gondon.reference"
 
 	managedValue = "true"
 	kindValue    = "prepared-image"
 
-	repositoryPrefix = "agbx/prepared-"
+	repositoryPrefix = "gondon/prepared-"
 	hashLength       = 64
 )
 

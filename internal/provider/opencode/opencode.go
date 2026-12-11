@@ -3,8 +3,8 @@ package opencode
 import (
 	_ "embed"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 const name = "opencode"
@@ -26,13 +26,13 @@ func (Provider) Help() provider.Help {
 	return provider.Help{
 		Short: "Run OpenCode in the configured container",
 		Long: "Run OpenCode in the prepared project environment. Arguments are passed " +
-			"through unchanged to OpenCode. Mount opencode.json at /agbx/opencode/opencode.json " +
-			"to use an external configuration. Place agbx global flags before the provider " +
-			"name. Use agbx help opencode for launcher help, or agbx opencode --help for " +
+			"through unchanged to OpenCode. Mount opencode.json at /gondon/opencode/opencode.json " +
+			"to use an external configuration. Place gondon global flags before the provider " +
+			"name. Use gondon help opencode for launcher help, or gondon opencode --help for " +
 			"OpenCode help inside the container.",
-		Example: "  agbx opencode\n" +
-			"  agbx opencode run \"Describe this project\"\n" +
-			"  agbx opencode auth login",
+		Example: "  gondon opencode\n" +
+			"  gondon opencode run \"Describe this project\"\n" +
+			"  gondon opencode auth login",
 	}
 }
 
@@ -41,5 +41,5 @@ func (Provider) BuildRecipe(image config.Image) (provider.BuildRecipe, error) {
 }
 
 func (Provider) Command(args []string, _ []config.Mount) ([]string, error) {
-	return append([]string{"agbx-opencode"}, args...), nil
+	return append([]string{"gondon-opencode"}, args...), nil
 }

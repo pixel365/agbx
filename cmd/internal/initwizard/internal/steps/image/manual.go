@@ -7,7 +7,7 @@ import (
 
 	"charm.land/huh/v2"
 
-	"github.com/pixel365/agbx/internal/config"
+	"github.com/pixel365/gondon/internal/config"
 )
 
 const manualSourceKey = "manual"

@@ -7,9 +7,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/docker"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/docker"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 const (
@@ -19,8 +19,8 @@ const (
 	cacheConfig      = "version: 1\nimage:\n  name: " + cacheImageName + "\n  tag: " + cacheImageTag +
 		"\n  digest: " + cacheImageDigest + "\n"
 	cacheProvider          = "claude"
-	cacheHistoricalImage   = "agbx/prepared-claude:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-	cacheUnattributedImage = "agbx/prepared-codex:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+	cacheHistoricalImage   = "gondon/prepared-claude:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+	cacheUnattributedImage = "gondon/prepared-codex:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
 )
 
 type cacheTestProvider struct{}

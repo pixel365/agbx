@@ -31,7 +31,7 @@ func TestContainerMounts(t *testing.T) {
 	request := RunRequest{
 		Mounts: []Mount{{
 			Source:   "/host/CLAUDE.md",
-			Target:   "/agbx/CLAUDE.md",
+			Target:   "/gondon/CLAUDE.md",
 			ReadOnly: true,
 		}},
 		StateDirectory:     "/host/state",
@@ -53,7 +53,7 @@ func TestContainerMounts(t *testing.T) {
 		{
 			Type:     mount.TypeBind,
 			Source:   "/host/CLAUDE.md",
-			Target:   "/agbx/CLAUDE.md",
+			Target:   "/gondon/CLAUDE.md",
 			ReadOnly: true,
 		},
 	}, containerMounts(request))
@@ -128,7 +128,7 @@ func TestContainerEnvironmentUsesNetworkProxy(t *testing.T) {
 	assert.Contains(
 		t,
 		environment,
-		"AGBX_PROXY_CA_CERTIFICATE="+networkProxyCertificateTarget,
+		"GONDON_PROXY_CA_CERTIFICATE="+networkProxyCertificateTarget,
 	)
 	assert.Contains(t, environment, "NODE_USE_ENV_PROXY=1")
 	assert.Equal(t, rootUser, containerUser(request))
@@ -163,7 +163,7 @@ func TestContainerEnvironmentPassesConfiguredValuesWithNetworkProxy(t *testing.T
 
 func TestContainerEnvironmentRejectsManagedVariables(t *testing.T) {
 	for _, name := range []string{
-		"HOME", "AGBX_PROXY_CA_CERTIFICATE", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
+		"HOME", "GONDON_PROXY_CA_CERTIFICATE", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
 		"http_proxy", "https_proxy", "all_proxy", "no_proxy", "NODE_EXTRA_CA_CERTS", "NODE_USE_ENV_PROXY",
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -174,7 +174,7 @@ func TestContainerEnvironmentRejectsManagedVariables(t *testing.T) {
 
 			environment, err := containerEnvironment(request)
 
-			require.EqualError(t, err, "environment variable \""+name+"\" is managed by agbx")
+			require.EqualError(t, err, "environment variable \""+name+"\" is managed by gondon")
 			assert.Nil(t, environment)
 		})
 	}
@@ -192,7 +192,7 @@ func TestCreateContainerRejectsManagedEnvironmentBeforeDocker(t *testing.T) {
 
 	_, err := client.createContainer(t.Context(), RunRequest{Env: []string{"HOME=/host/home"}})
 
-	assert.EqualError(t, err, "create container environment: environment variable \"HOME\" is managed by agbx")
+	assert.EqualError(t, err, "create container environment: environment variable \"HOME\" is managed by gondon")
 }
 
 func TestNetworkProxyUsesRedactionScript(t *testing.T) {

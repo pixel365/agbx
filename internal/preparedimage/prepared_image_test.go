@@ -8,7 +8,7 @@ import (
 
 const (
 	imageProvider  = "claude"
-	imageReference = "agbx/prepared-claude:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+	imageReference = "gondon/prepared-claude:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 )
 
 func TestFromLabelsReturnsPreparedImage(t *testing.T) {

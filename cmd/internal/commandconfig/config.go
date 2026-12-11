@@ -6,7 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/pixel365/agbx/internal/config"
+	"github.com/pixel365/gondon/internal/config"
 )
 
 const configFlag = "config"

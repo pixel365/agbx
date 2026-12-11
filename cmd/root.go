@@ -5,20 +5,20 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/pixel365/agbx/cmd/internal/cache"
-	"github.com/pixel365/agbx/cmd/internal/check"
-	"github.com/pixel365/agbx/cmd/internal/commandconfig"
-	"github.com/pixel365/agbx/cmd/internal/initcommand"
-	"github.com/pixel365/agbx/cmd/internal/networklearn"
-	"github.com/pixel365/agbx/cmd/internal/prepare"
-	"github.com/pixel365/agbx/cmd/internal/run"
-	"github.com/pixel365/agbx/cmd/internal/version"
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/docker"
-	"github.com/pixel365/agbx/internal/provider"
-	"github.com/pixel365/agbx/internal/provider/claude"
-	"github.com/pixel365/agbx/internal/provider/codex"
-	"github.com/pixel365/agbx/internal/provider/opencode"
+	"github.com/pixel365/gondon/cmd/internal/cache"
+	"github.com/pixel365/gondon/cmd/internal/check"
+	"github.com/pixel365/gondon/cmd/internal/commandconfig"
+	"github.com/pixel365/gondon/cmd/internal/initcommand"
+	"github.com/pixel365/gondon/cmd/internal/networklearn"
+	"github.com/pixel365/gondon/cmd/internal/prepare"
+	"github.com/pixel365/gondon/cmd/internal/run"
+	"github.com/pixel365/gondon/cmd/internal/version"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/docker"
+	"github.com/pixel365/gondon/internal/provider"
+	"github.com/pixel365/gondon/internal/provider/claude"
+	"github.com/pixel365/gondon/internal/provider/codex"
+	"github.com/pixel365/gondon/internal/provider/opencode"
 )
 
 type dockerClient interface {
@@ -47,15 +47,15 @@ func newRootCommand(newDockerClient dockerClientFunc) *cobra.Command {
 	providers := mustProviderRegistry()
 
 	cmd := &cobra.Command{
-		Use:   "agbx",
+		Use:   "gondon",
 		Short: "Run coding agents in isolated project environments",
-		Long: "AGBX prepares reproducible Docker environments for coding agents. It mounts the " +
+		Long: "GONDON prepares reproducible Docker environments for coding agents. It mounts the " +
 			"current project into an isolated container and can control mounts, network access, " +
 			"and provider state.",
-		Example: "  agbx init\n" +
-			"  agbx check --verbose\n" +
-			"  agbx claude\n" +
-			"  agbx --config /path/to/.agbx.yaml codex",
+		Example: "  gondon init\n" +
+			"  gondon check --verbose\n" +
+			"  gondon claude\n" +
+			"  gondon --config /path/to/.gondon.yaml codex",
 	}
 	cmd.AddGroup(
 		&cobra.Group{ID: gettingStartedGroup, Title: "Getting started:"},

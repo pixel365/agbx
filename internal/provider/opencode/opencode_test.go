@@ -6,12 +6,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 const (
-	binaryName = "agbx-opencode"
+	binaryName = "gondon-opencode"
 	runCommand = "run"
 	testPrompt = "Describe this project"
 )
@@ -67,7 +67,7 @@ func TestProviderCommand(t *testing.T) {
 func TestProviderCommandWithMounts(t *testing.T) {
 	command, err := New().Command(
 		[]string{runCommand, testPrompt},
-		[]config.Mount{{Source: "opencode.json", Target: "/agbx/opencode/opencode.json"}},
+		[]config.Mount{{Source: "opencode.json", Target: "/gondon/opencode/opencode.json"}},
 	)
 
 	require.NoError(t, err)
@@ -78,6 +78,6 @@ func TestProviderHelp(t *testing.T) {
 	help := New().Help()
 
 	assert.Equal(t, "Run OpenCode in the configured container", help.Short)
-	assert.Contains(t, help.Long, "/agbx/opencode/opencode.json")
-	assert.Contains(t, help.Example, "agbx opencode run")
+	assert.Contains(t, help.Long, "/gondon/opencode/opencode.json")
+	assert.Contains(t, help.Example, "gondon opencode run")
 }

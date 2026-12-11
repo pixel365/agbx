@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/config"
-	"github.com/pixel365/agbx/internal/provider"
+	"github.com/pixel365/gondon/internal/config"
+	"github.com/pixel365/gondon/internal/provider"
 )
 
 const validConfig = "version: 1\nimage:\n  name: example/image\n  tag: 1.0\n  digest: sha256:abc\n"
@@ -22,7 +22,7 @@ func TestCheckCommandPrintsStandardOutputWithoutVerboseStatus(t *testing.T) {
 	changeWorkingDirectory(t, directory)
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(validConfig), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(validConfig), 0o600),
 	)
 
 	dockerClient := &recordingDockerClient{}
@@ -41,7 +41,7 @@ func TestCheckCommandPrintsAllProviderStatusesInVerboseMode(t *testing.T) {
 	changeWorkingDirectory(t, directory)
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(validConfig), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(validConfig), 0o600),
 	)
 
 	image := config.Image{Name: "example/image", Tag: "1.0", Digest: "sha256:abc"}
@@ -75,7 +75,7 @@ func TestCheckCommandReturnsImageCheckError(t *testing.T) {
 	changeWorkingDirectory(t, directory)
 	require.NoError(
 		t,
-		os.WriteFile(filepath.Join(directory, ".agbx.yaml"), []byte(validConfig), 0o600),
+		os.WriteFile(filepath.Join(directory, ".gondon.yaml"), []byte(validConfig), 0o600),
 	)
 
 	providers := provider.NewRegistry()

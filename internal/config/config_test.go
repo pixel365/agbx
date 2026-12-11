@@ -9,19 +9,19 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pixel365/agbx/internal/networkpolicy"
+	"github.com/pixel365/gondon/internal/networkpolicy"
 )
 
 const (
 	exampleImageName         = "example/image"
 	additionalMountSource    = "docs"
 	additionalMountTarget    = AdditionalMountDirectory + "/docs"
-	additionalDockerfile     = "agbx.Dockerfile"
-	mountSourceEnvironment   = "AGBX_TEST_MOUNT_SOURCE"
+	additionalDockerfile     = "gondon.Dockerfile"
+	mountSourceEnvironment   = "GONDON_TEST_MOUNT_SOURCE"
 	apiKeyEnvironment        = "API_KEY"
 	providerMountSource      = "instructions"
 	providerMountTarget      = AdditionalMountDirectory + "/instructions"
-	providerDockerfile       = "agbx-claude.Dockerfile"
+	providerDockerfile       = "gondon-claude.Dockerfile"
 	auditLogDirectory        = "network-audit"
 	auditRedactedHeader      = "Authorization"
 	auditRedactedQueryParam  = "access_token"

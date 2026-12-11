@@ -122,8 +122,8 @@ RUN printf '%s\n' \
         'set -eu' \
         'run_as="$1"' \
         'shift' \
-        'if [ -n "${AGBX_PROXY_CA_CERTIFICATE:-}" ]; then' \
-        '    install -m 0644 "$AGBX_PROXY_CA_CERTIFICATE" /usr/local/share/ca-certificates/agbx-network-audit.crt' \
+        'if [ -n "${GONDON_PROXY_CA_CERTIFICATE:-}" ]; then' \
+        '    install -m 0644 "$GONDON_PROXY_CA_CERTIFICATE" /usr/local/share/ca-certificates/gondon-network-audit.crt' \
         '    update-ca-certificates' \
         'fi' \
         'if [ -n "$run_as" ]; then' \
@@ -134,5 +134,5 @@ RUN printf '%s\n' \
         '    exec setpriv --bounding-set=-all --inh-caps=-all --ambient-caps=-all --reuid "$user_id" --regid "$group_id" --clear-groups -- "$@"' \
         'fi' \
         'exec "$@"' \
-        > /usr/local/bin/agbx-run && \
-    chmod 0755 /usr/local/bin/agbx-run
+        > /usr/local/bin/gondon-run && \
+    chmod 0755 /usr/local/bin/gondon-run

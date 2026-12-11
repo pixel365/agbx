@@ -7,7 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/pixel365/agbx/cmd"
+	"github.com/pixel365/gondon/cmd"
 )
 
 func main() {
