@@ -18,7 +18,10 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-const buildTestDockerfile = "FROM scratch\n"
+const (
+	buildTestDockerfile = "FROM scratch\n"
+	buildTestImage      = "example/build:latest"
+)
 
 func TestBuildSelectsBuildKit(t *testing.T) {
 	var output bytes.Buffer
@@ -26,7 +29,7 @@ func TestBuildSelectsBuildKit(t *testing.T) {
 		assert.Equal(t, http.MethodPost, request.Method)
 		assertDockerAPIPath(t, request, "/build")
 		assert.Equal(t, "2", request.URL.Query().Get("version"))
-		assert.Equal(t, []string{"example/build:latest"}, request.URL.Query()["t"])
+		assert.Equal(t, []string{buildTestImage}, request.URL.Query()["t"])
 		assert.Equal(t, dockerfileName, request.URL.Query().Get("dockerfile"))
 		archive := tar.NewReader(request.Body)
 		header, err := archive.Next()
@@ -42,7 +45,7 @@ func TestBuildSelectsBuildKit(t *testing.T) {
 
 	err := client.Build(t.Context(), BuildRequest{
 		Dockerfile: buildTestDockerfile,
-		Tag:        "example/build:latest",
+		Tag:        buildTestImage,
 		Output:     &output,
 	})
 
@@ -56,7 +59,7 @@ func TestBuildReturnsBuildKitError(t *testing.T) {
 		writeImageTestResponse(t, response, map[string]string{"message": "BuildKit is disabled"})
 	})
 
-	err := client.Build(t.Context(), BuildRequest{Dockerfile: buildTestDockerfile, Tag: "example/build:latest"})
+	err := client.Build(t.Context(), BuildRequest{Dockerfile: buildTestDockerfile, Tag: buildTestImage})
 
 	require.ErrorContains(t, err, "with BuildKit")
 	assert.ErrorContains(t, err, "BuildKit is disabled")

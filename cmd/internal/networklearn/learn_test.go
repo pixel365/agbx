@@ -159,6 +159,10 @@ func (learnTestProvider) Command(args []string, _ []config.Mount) ([]string, err
 
 func changeWorkingDirectory(t *testing.T, directory string) {
 	t.Helper()
+	userDirectory := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", userDirectory)
+	t.Setenv("HOME", userDirectory)
+	t.Setenv("AppData", userDirectory)
 
 	previousDirectory, err := os.Getwd()
 	require.NoError(t, err)
