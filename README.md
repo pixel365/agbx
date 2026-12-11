@@ -115,6 +115,48 @@ directory. Pass an explicit configuration file with `--config`:
 gondon --config /path/to/project/.gondon.yaml check
 ```
 
+### User defaults
+
+An optional user configuration is loaded from `gondon/config.yaml` inside the
+OS user configuration directory. On Linux this is
+`${XDG_CONFIG_HOME:-~/.config}/gondon/config.yaml`. If the file is absent, only
+the project configuration is used. An existing user configuration must be
+readable and contain valid YAML.
+
+The user configuration supplies defaults; the project configuration (including
+one selected with `--config`) is applied afterwards. A project file is always
+required. The user file may contain only the settings to share across projects:
+
+```yaml
+mounts:
+  - source: ${HOME}/.agents/skills
+    target: /gondon/.agents/skills
+providers:
+  claude:
+    mounts:
+      - source: ${HOME}/.claude/CLAUDE.md
+        target: /gondon/CLAUDE.md
+  opencode:
+    mounts:
+      - source: ${HOME}/.config/opencode/opencode.json
+        target: /gondon/opencode/opencode.json
+```
+
+Mappings are merged recursively, including providers with the same name. Local
+scalar values and lists replace inherited values, including explicit `false`,
+`0`, empty strings, and empty lists. `null` clears an inherited section.
+The `image` section is replaced as a whole so a different image cannot inherit
+an unrelated digest; specify both `name` and `tag` when overriding it.
+
+Mount lists are combined within each shared or provider section. A local mount
+replaces the entire inherited mount with the same normalized `target`; other
+mounts are retained. Use `mounts: []` to clear that section's inherited mounts.
+Overlapping targets remain errors. Relative paths in either file are resolved
+from that file's directory. Only the resulting configuration's paths need to
+exist; overridden paths are not checked.
+
+### Project configuration
+
 The minimal configuration selects the base image used to prepare a provider:
 
 ```yaml

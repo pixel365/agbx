@@ -549,6 +549,10 @@ func LoadDefault(directory string) (Config, error) {
 }
 
 func LoadDefaultWithPath(directory string) (Config, string, error) {
+	return loadDefaultWithPath(directory, Load)
+}
+
+func loadDefaultWithPath(directory string, load func(string) (Config, error)) (Config, string, error) {
 	for _, fileName := range []string{defaultYAMLFileName, defaultYMLFileName, legacyYAMLFileName, legacyYMLFileName} {
 		filePath := filepath.Join(directory, fileName)
 		// Check the configuration file itself before loading it. Load can return
@@ -560,7 +564,7 @@ func LoadDefaultWithPath(directory string) (Config, string, error) {
 
 			return Config{}, "", fmt.Errorf("inspect config file %q: %w", filePath, err)
 		}
-		configuration, err := Load(filePath)
+		configuration, err := load(filePath)
 		if err != nil {
 			return Config{}, "", err
 		}

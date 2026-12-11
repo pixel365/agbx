@@ -27,7 +27,7 @@ func Load(cmd *cobra.Command) (config.Config, error) {
 
 func LoadWithPath(cmd *cobra.Command) (LoadedConfig, error) {
 	if !cmd.Root().PersistentFlags().Changed(configFlag) {
-		configuration, filePath, err := config.LoadDefaultWithPath(".")
+		configuration, filePath, err := config.LoadDefaultWithGlobal(".")
 		if err != nil {
 			return LoadedConfig{}, err
 		}
@@ -39,7 +39,7 @@ func LoadWithPath(cmd *cobra.Command) (LoadedConfig, error) {
 	if err != nil {
 		return LoadedConfig{}, fmt.Errorf("get config flag: %w", err)
 	}
-	configuration, err := config.Load(configFile)
+	configuration, err := config.LoadWithGlobal(configFile)
 	if err != nil {
 		return LoadedConfig{}, err
 	}
