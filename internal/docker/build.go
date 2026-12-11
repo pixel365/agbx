@@ -65,8 +65,13 @@ func (c *Client) Build(ctx context.Context, request BuildRequest) (resultErr err
 			resultErr = fmt.Errorf("run BuildKit session: %w", err)
 		}
 	}()
-	if err := <-sessionReady; err != nil {
-		return fmt.Errorf("start BuildKit session: %w", err)
+	select {
+	case err := <-sessionReady:
+		if err != nil {
+			return fmt.Errorf("start BuildKit session: %w", err)
+		}
+	case <-ctx.Done():
+		return fmt.Errorf("start BuildKit session: %w", ctx.Err())
 	}
 
 	build, err := c.api.ImageBuild(ctx, contextArchive, mobyclient.ImageBuildOptions{
