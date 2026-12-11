@@ -1,6 +1,6 @@
 module github.com/pixel365/gondon
 
-go 1.27
+go 1.27.5
 
 tool (
 	github.com/golangci/golines
