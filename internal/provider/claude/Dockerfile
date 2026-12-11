@@ -1,7 +1,8 @@
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
 ARG CLAUDE_VERSION=2.1.337
 
-RUN npm install --global @anthropic-ai/claude-code@${CLAUDE_VERSION}
+RUN --mount=type=cache,id=gondon-npm,target=/root/.npm \
+    npm install --global --cache /root/.npm @anthropic-ai/claude-code@${CLAUDE_VERSION}
 
 ENV DISABLE_AUTOUPDATER=1 \
     CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 \

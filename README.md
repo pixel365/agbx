@@ -194,6 +194,36 @@ instructions such as `RUN`, `ENV`, `LABEL`, `USER`, and `WORKDIR`. Do not use
 `FROM`, `COPY`, or `ADD`: custom files are not included in the Docker build
 context. Changing a fragment creates a new prepared image.
 
+Image preparation requires BuildKit in the selected Docker Engine. GONDON
+selects it through the Engine API; no separate Buildx installation is needed.
+Built-in package installation uses persistent caches for apt, apk, and npm.
+The apt and apk caches are separated by base-image reference and architecture
+and locked during installation. Cache contents stay in the builder rather
+than the resulting image and may be removed by BuildKit garbage collection.
+
+Cache mounts apply only to the `RUN` instruction that declares them. Add them
+explicitly to fragments that install additional packages, for example:
+
+```dockerfile
+RUN --mount=type=cache,id=gondon-npm,target=/root/.npm \
+    npm install --global --cache /root/.npm typescript@5.9.3
+
+RUN --mount=type=cache,target=/root/.cache/uv \
+    UV_LINK_MODE=copy uv pip install --system ruff==0.14.10
+```
+
+For apt fragments, mount `/var/cache/apt` and `/var/lib/apt/lists` with
+`sharing=locked`, run `apt-get update` before installation, and retain the cache
+contents. For apk, mount `/var/cache/apk` with `sharing=locked` and use
+`apk --cache-dir /var/cache/apk --update-cache add ...` instead of `--no-cache`.
+Use the built-in IDs `gondon-apt-${BASE_IMAGE}-${TARGETARCH}`,
+`gondon-apt-lists-${BASE_IMAGE}-${TARGETARCH}`, and
+`gondon-apk-${BASE_IMAGE}-${TARGETARCH}` to reuse those caches.
+These paths assume a root build user; fragments using `USER` must select
+appropriate cache paths and ownership. Builds must also succeed with empty
+caches. Changing a fragment preserves reusable preceding layers; a cache mount
+reduces downloads when its installation instruction actually runs again.
+
 ### Additional mounts
 
 Additional host paths can be mounted beneath `/gondon` in the container. A mount

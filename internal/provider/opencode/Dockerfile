@@ -1,7 +1,8 @@
 # renovate: datasource=npm depName=@opencode/cli
 ARG OPENCODE_VERSION=2.5.1
 
-RUN npm install --global @opencode/cli@${OPENCODE_VERSION}
+RUN --mount=type=cache,id=gondon-npm,target=/root/.npm \
+    npm install --global --cache /root/.npm @opencode/cli@${OPENCODE_VERSION}
 
 ENV OPENCODE_DISABLE_AUTOUPDATE=1
 

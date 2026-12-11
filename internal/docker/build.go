@@ -10,8 +10,11 @@ import (
 	"io"
 	"maps"
 
+	controlapi "github.com/moby/buildkit/api/services/control"
+	buildtypes "github.com/moby/moby/api/types/build"
 	"github.com/moby/moby/api/types/jsonstream"
 	mobyclient "github.com/moby/moby/client"
+	"google.golang.org/protobuf/proto"
 )
 
 const dockerfileName = "Dockerfile"
@@ -36,9 +39,10 @@ func (c *Client) Build(ctx context.Context, request BuildRequest) error {
 		Labels:     imageBuildLabels(request.Labels),
 		Remove:     true,
 		Tags:       []string{request.Tag},
+		Version:    buildtypes.BuilderBuildKit,
 	})
 	if err != nil {
-		return fmt.Errorf("build image %q: %w", request.Tag, err)
+		return fmt.Errorf("build image %q with BuildKit: %w", request.Tag, err)
 	}
 	defer func() {
 		_ = build.Body.Close()
@@ -101,6 +105,7 @@ func buildOutput(output io.Writer) io.Writer {
 
 func displayBuildOutput(input io.Reader, output io.Writer) error {
 	decoder := json.NewDecoder(input)
+	vertexStates := make(map[string]string)
 	for {
 		var message jsonstream.Message
 		if err := decoder.Decode(&message); err != nil {
@@ -113,8 +118,64 @@ func displayBuildOutput(input io.Reader, output io.Writer) error {
 		if message.Error != nil {
 			return message.Error
 		}
+		if message.ID == "moby.buildkit.trace" {
+			if err := displayBuildKitTrace(message.Aux, output, vertexStates); err != nil {
+				return err
+			}
+		}
 		if _, err := io.WriteString(output, message.Stream); err != nil {
 			return err
 		}
+	}
+}
+
+func displayBuildKitTrace(aux *json.RawMessage, output io.Writer, vertexStates map[string]string) error {
+	if aux == nil {
+		return errors.New("missing BuildKit trace payload")
+	}
+	var payload []byte
+	if err := json.Unmarshal(*aux, &payload); err != nil {
+		return fmt.Errorf("decode BuildKit trace payload: %w", err)
+	}
+	var status controlapi.StatusResponse
+	if err := proto.Unmarshal(payload, &status); err != nil {
+		return fmt.Errorf("decode BuildKit trace: %w", err)
+	}
+	for _, vertex := range status.Vertexes {
+		state := buildKitVertexState(vertex)
+		if state == "" || vertexStates[vertex.Digest] == state {
+			continue
+		}
+		if _, err := fmt.Fprintf(output, "%s: %s\n", vertex.Name, state); err != nil {
+			return err
+		}
+		vertexStates[vertex.Digest] = state
+	}
+	for _, log := range status.Logs {
+		if _, err := output.Write(log.Msg); err != nil {
+			return err
+		}
+	}
+	for _, warning := range status.Warnings {
+		if _, err := fmt.Fprintf(output, "warning: %s\n", warning.Short); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func buildKitVertexState(vertex *controlapi.Vertex) string {
+	switch {
+	case vertex.Error != "":
+		return "ERROR: " + vertex.Error
+	case vertex.Cached:
+		return "CACHED"
+	case vertex.Completed != nil:
+		return "DONE"
+	case vertex.Started != nil:
+		return "RUNNING"
+	default:
+		return ""
 	}
 }

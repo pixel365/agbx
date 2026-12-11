@@ -1,5 +1,9 @@
+# syntax=docker/dockerfile:1
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
+
+ARG BASE_IMAGE
+ARG TARGETARCH
 
 # renovate: datasource=github-releases depName=rtk-ai/rtk
 ARG RTK_VERSION=1.3.0
@@ -37,12 +41,17 @@ ARG TOOL_PACKAGES="bash \
     util-linux \
     zip"
 
-RUN if command -v apk > /dev/null; then \
-        apk add --no-cache ${TOOL_PACKAGES} fd ${PROVIDER_PACKAGES}; \
+RUN --mount=type=cache,id=gondon-apk-${BASE_IMAGE}-${TARGETARCH},target=/var/cache/apk,sharing=locked \
+    --mount=type=cache,id=gondon-apt-${BASE_IMAGE}-${TARGETARCH},target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,id=gondon-apt-lists-${BASE_IMAGE}-${TARGETARCH},target=/var/lib/apt/lists,sharing=locked \
+    if command -v apk > /dev/null; then \
+        apk --cache-dir /var/cache/apk --update-cache add ${TOOL_PACKAGES} fd ${PROVIDER_PACKAGES}; \
     elif command -v apt-get > /dev/null; then \
+        rm -f /etc/apt/apt.conf.d/docker-clean && \
+        printf '%s\n' 'Binary::apt::APT::Keep-Downloaded-Packages "true";' \
+            > /etc/apt/apt.conf.d/keep-cache && \
         apt-get update && \
-        apt-get install --yes --no-install-recommends ${TOOL_PACKAGES} fd-find ${PROVIDER_PACKAGES} && \
-        rm -rf /var/lib/apt/lists/*; \
+        apt-get install --yes --no-install-recommends ${TOOL_PACKAGES} fd-find ${PROVIDER_PACKAGES}; \
     else \
         echo "unsupported Linux distribution: expected apk or apt-get" >&2; \
         exit 1; \
