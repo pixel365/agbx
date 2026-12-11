@@ -13,6 +13,7 @@ const configFlag = "config"
 
 type LoadedConfig struct {
 	FilePath      string
+	Overrides     []config.Override
 	Configuration config.Config
 }
 
@@ -27,19 +28,19 @@ func Load(cmd *cobra.Command) (config.Config, error) {
 
 func LoadWithPath(cmd *cobra.Command) (LoadedConfig, error) {
 	if !cmd.Root().PersistentFlags().Changed(configFlag) {
-		configuration, filePath, err := config.LoadDefaultWithGlobal(".")
+		configuration, filePath, overrides, err := config.LoadDefaultWithGlobalReport(".")
 		if err != nil {
 			return LoadedConfig{}, err
 		}
 
-		return LoadedConfig{Configuration: configuration, FilePath: filePath}, nil
+		return LoadedConfig{Configuration: configuration, FilePath: filePath, Overrides: overrides}, nil
 	}
 
 	configFile, err := cmd.Root().PersistentFlags().GetString(configFlag)
 	if err != nil {
 		return LoadedConfig{}, fmt.Errorf("get config flag: %w", err)
 	}
-	configuration, err := config.LoadWithGlobal(configFile)
+	configuration, overrides, err := config.LoadWithGlobalReport(configFile)
 	if err != nil {
 		return LoadedConfig{}, err
 	}
@@ -48,5 +49,9 @@ func LoadWithPath(cmd *cobra.Command) (LoadedConfig, error) {
 		return LoadedConfig{}, fmt.Errorf("get absolute config path %q: %w", configFile, err)
 	}
 
-	return LoadedConfig{Configuration: configuration, FilePath: filepath.Clean(filePath)}, nil
+	return LoadedConfig{
+		Configuration: configuration,
+		FilePath:      filepath.Clean(filePath),
+		Overrides:     overrides,
+	}, nil
 }

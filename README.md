@@ -115,6 +115,30 @@ directory. Pass an explicit configuration file with `--config`:
 gondon --config /path/to/project/.gondon.yaml check
 ```
 
+Print the effective configuration after merging user defaults and project
+settings:
+
+```sh
+gondon config
+gondon config --verbose
+gondon --config /path/to/project/.gondon.yaml config
+```
+
+The command writes YAML to standard output without connecting to Docker.
+Paths are expanded to absolute paths relative to their original configuration
+files. Provider `env` lists contain variable names; their values are not printed.
+The selected configuration must be valid, and referenced mount sources and
+Dockerfile fragments must exist, just as when starting a provider.
+
+Use `--verbose` (`-v`) to prepend YAML comments showing which global settings
+were overridden locally, including their original global and local values.
+Mount overrides are identified by their normalized `target`. Clearing inherited
+settings with empty lists or `null` is also reported. New project-only settings
+and identical values are omitted from the report; paths are compared after
+expansion relative to their original files. The effective YAML follows the
+comments and can still be parsed normally. With no overrides, the output says
+so explicitly.
+
 ### User defaults
 
 An optional user configuration is loaded from `gondon/config.yaml` inside the
@@ -448,6 +472,7 @@ used by a provider before adopting a strict `default: deny` policy.
 | ------------------------------------------------ | ---------------------------------------------------------------- |
 | `gondon init`                                    | Interactively create `.gondon.yaml` in the current directory.    |
 | `gondon check [-v]`                              | Validate the configuration and check Docker daemon availability. |
+| `gondon config [-v]`                             | Print the effective configuration; `-v` shows global overrides.  |
 | `gondon prepare <provider> [--force]`            | Prebuild an image; `--force` rebuilds an existing one.           |
 | `gondon cache list`                              | List prepared images associated with the current project.        |
 | `gondon cache prune [--apply]`                   | Review or remove unused historical prepared images.              |

@@ -8,12 +8,39 @@ import (
 	"path"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"go.yaml.in/yaml/v4"
 )
 
+// Override retains the original YAML values of a global setting replaced locally.
+type Override struct {
+	Global *yaml.Node
+	Local  *yaml.Node
+	Path   string
+}
+
+type mergeReport struct {
+	origins   map[*yaml.Node]string
+	overrides []Override
+}
+
 // LoadWithGlobal applies the selected project file over the optional user configuration.
 func LoadWithGlobal(filePath string) (Config, error) {
+	return loadWithGlobal(filePath, nil)
+}
+
+func LoadWithGlobalReport(filePath string) (Config, []Override, error) {
+	var report mergeReport
+	configuration, err := loadWithGlobal(filePath, &report)
+	if err != nil {
+		return Config{}, nil, err
+	}
+
+	return configuration, report.overrides, nil
+}
+
+func loadWithGlobal(filePath string, report *mergeReport) (Config, error) {
 	directory, err := os.UserConfigDir()
 	if err != nil {
 		return Config{}, fmt.Errorf("get user config directory: %w", err)
@@ -28,6 +55,9 @@ func LoadWithGlobal(filePath string) (Config, error) {
 	}
 
 	origins := make(map[*yaml.Node]string)
+	if report != nil {
+		report.origins = origins
+	}
 	base, err := readConfigLayer(globalPath, origins)
 	if err != nil {
 		return Config{}, err
@@ -36,7 +66,7 @@ func LoadWithGlobal(filePath string) (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
-	merged := mergeConfigNodes(base, local)
+	merged := mergeConfigNodes(base, local, "", report)
 	var configuration Config
 	if err := merged.Decode(&configuration); err != nil {
 		return Config{}, fmt.Errorf("decode merged config files %q and %q: %w", globalPath, filePath, err)
@@ -54,6 +84,18 @@ func LoadWithGlobal(filePath string) (Config, error) {
 // LoadDefaultWithGlobal retains the project file path for workspace and cache identity.
 func LoadDefaultWithGlobal(directory string) (Config, string, error) {
 	return loadDefaultWithPath(directory, LoadWithGlobal)
+}
+
+func LoadDefaultWithGlobalReport(directory string) (Config, string, []Override, error) {
+	var report mergeReport
+	configuration, filePath, err := loadDefaultWithPath(directory, func(filePath string) (Config, error) {
+		return loadWithGlobal(filePath, &report)
+	})
+	if err != nil {
+		return Config{}, "", nil, err
+	}
+
+	return configuration, filePath, report.overrides, nil
 }
 
 func readConfigLayer(filePath string, origins map[*yaml.Node]string) (*yaml.Node, error) {
@@ -135,8 +177,9 @@ func markConfigOrigins(node *yaml.Node, directory string, origins map[*yaml.Node
 	}
 }
 
-func mergeConfigNodes(base, local *yaml.Node) *yaml.Node {
+func mergeConfigNodes(base, local *yaml.Node, location string, report *mergeReport) *yaml.Node {
 	if base.Kind != yaml.MappingNode || local.Kind != yaml.MappingNode {
+		report.add(location, base, local)
 		return local
 	}
 	for index := 0; index < len(local.Content); index += 2 {
@@ -148,13 +191,18 @@ func mergeConfigNodes(base, local *yaml.Node) *yaml.Node {
 			continue
 		}
 		replacement := value
+		fieldPath := key.Value
+		if location != "" {
+			fieldPath = location + "." + fieldPath
+		}
 		switch key.Value {
 		case "mounts":
-			replacement = mergeMountNodes(previous, value)
+			replacement = mergeMountNodes(previous, value, fieldPath, report)
 		case "image":
 			// An image override must not inherit a digest from a different image or tag.
+			report.add(fieldPath, previous, value)
 		default:
-			replacement = mergeConfigNodes(previous, value)
+			replacement = mergeConfigNodes(previous, value, fieldPath, report)
 		}
 		for previousIndex := 1; previousIndex < len(base.Content); previousIndex += 2 {
 			if base.Content[previousIndex] == previous {
@@ -168,21 +216,23 @@ func mergeConfigNodes(base, local *yaml.Node) *yaml.Node {
 	return base
 }
 
-func mergeMountNodes(base, local *yaml.Node) *yaml.Node {
+func mergeMountNodes(base, local *yaml.Node, location string, report *mergeReport) *yaml.Node {
 	if base.Kind != yaml.SequenceNode || local.Kind != yaml.SequenceNode || len(local.Content) == 0 {
+		report.add(location, base, local)
 		return local
 	}
-	targets := make(map[string]struct{}, len(local.Content))
+	targets := make(map[string]*yaml.Node, len(local.Content))
 	for _, mount := range local.Content {
 		if target := configField(mount, "target"); target != nil {
-			targets[path.Clean(target.Value)] = struct{}{}
+			targets[path.Clean(target.Value)] = mount
 		}
 	}
 	merged := &yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq"}
 	for _, mount := range base.Content {
 		target := configField(mount, "target")
 		if target != nil {
-			if _, overridden := targets[path.Clean(target.Value)]; overridden {
+			if replacement, overridden := targets[path.Clean(target.Value)]; overridden {
+				report.add(fmt.Sprintf("%s[target=%q]", location, path.Clean(target.Value)), mount, replacement)
 				continue
 			}
 		}
@@ -191,6 +241,57 @@ func mergeMountNodes(base, local *yaml.Node) *yaml.Node {
 	merged.Content = append(merged.Content, local.Content...)
 
 	return merged
+}
+
+func (report *mergeReport) add(location string, global, local *yaml.Node) {
+	if report == nil || report.equal(global, local, location) {
+		return
+	}
+	report.overrides = append(report.overrides, Override{Global: global, Local: local, Path: location})
+}
+
+func (report *mergeReport) equal(global, local *yaml.Node, location string) bool {
+	if global.Kind != local.Kind || global.Tag != local.Tag || len(global.Content) != len(local.Content) {
+		return false
+	}
+	if global.Kind == yaml.ScalarNode {
+		if strings.HasSuffix(location, ".source") || strings.HasSuffix(location, ".dockerfiles") ||
+			location == "network.audit.log_directory" {
+			// Discarded global paths may reference unset variables and still count as overrides.
+			globalPath, globalErr := layerPathValue(global, report.origins)
+			localPath, localErr := layerPathValue(local, report.origins)
+
+			return globalErr == nil && localErr == nil && globalPath == localPath
+		}
+		if strings.HasSuffix(location, ".target") {
+			return path.Clean(global.Value) == path.Clean(local.Value)
+		}
+
+		return global.Value == local.Value
+	}
+	for index := range global.Content {
+		childPath := location
+		if global.Kind == yaml.MappingNode && index%2 == 1 {
+			childPath += "." + global.Content[index-1].Value
+		}
+		if !report.equal(global.Content[index], local.Content[index], childPath) {
+			return false
+		}
+	}
+
+	return true
+}
+
+func layerPathValue(node *yaml.Node, origins map[*yaml.Node]string) (string, error) {
+	value, err := expandEnvironmentVariables(node.Value)
+	if err != nil {
+		return "", err
+	}
+	if !filepath.IsAbs(value) {
+		value = filepath.Join(origins[node], value)
+	}
+
+	return filepath.Clean(value), nil
 }
 
 func configField(node *yaml.Node, names ...string) *yaml.Node {

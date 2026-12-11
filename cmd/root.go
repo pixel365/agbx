@@ -8,6 +8,7 @@ import (
 	"github.com/pixel365/gondon/cmd/internal/cache"
 	"github.com/pixel365/gondon/cmd/internal/check"
 	"github.com/pixel365/gondon/cmd/internal/commandconfig"
+	"github.com/pixel365/gondon/cmd/internal/configcommand"
 	"github.com/pixel365/gondon/cmd/internal/initcommand"
 	"github.com/pixel365/gondon/cmd/internal/networklearn"
 	"github.com/pixel365/gondon/cmd/internal/prepare"
@@ -73,7 +74,7 @@ func newRootCommand(newDockerClient dockerClientFunc) *cobra.Command {
 	)
 	cmd.PersistentPreRunE = func(cmd *cobra.Command, _ []string) error {
 		switch cmd.Name() {
-		case "init", "check":
+		case "init", "check", "config":
 			return nil
 		}
 		if _, err := providers.Lookup(cmd.Name()); err == nil {
@@ -114,10 +115,14 @@ func newRootCommand(newDockerClient dockerClientFunc) *cobra.Command {
 	versionCommand := version.NewVersionCommand()
 	versionCommand.GroupID = informationGroup
 
+	configCommand := configcommand.NewConfigCommand()
+	configCommand.GroupID = informationGroup
+
 	cmd.AddCommand(
 		initCommand,
 		prepareCommand,
 		versionCommand,
+		configCommand,
 		checkCommand,
 		cacheCommand,
 		networkCommand,

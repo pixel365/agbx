@@ -10,6 +10,11 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+const (
+	globalEnvironmentConfig = "providers:\n  claude:\n    env: [GLOBAL_KEY]\n"
+	localEnvironmentKey     = "LOCAL_KEY"
+)
+
 func TestLoadWithGlobalOptional(t *testing.T) {
 	for _, contents := range []string{"", "# User defaults\n", "mounts: []\n"} {
 		t.Run(contents, func(t *testing.T) {
@@ -73,8 +78,120 @@ providers:
 	require.Len(t, provider.Mounts, 1)
 	assert.Equal(t, filepath.Join(localDirectory, "override"), provider.Mounts[0].Source)
 	assert.False(t, provider.Mounts[0].IsReadOnly())
-	assert.Equal(t, []string{"LOCAL_KEY"}, provider.Env)
+	assert.Equal(t, []string{localEnvironmentKey}, provider.Env)
 	assert.Equal(t, []string{"CODEX_KEY"}, configuration.Providers[otherProviderName].Env)
+}
+
+func TestLoadWithGlobalReportTracksOverrides(t *testing.T) {
+	testCases := []struct {
+		name   string
+		global string
+		local  string
+		paths  []string
+	}{
+		{name: "identical values", global: validConfigYAML, local: validConfigYAML},
+		{
+			name:   "new settings",
+			global: "{}",
+			local:  validConfigYAML + "providers:\n  claude:\n    env: [NEW_KEY]\n",
+		},
+		{
+			name:   "replace image",
+			global: validConfigYAML + "  digest: sha256:abc\n",
+			local:  validConfigYAML,
+			paths:  []string{"image"},
+		},
+		{
+			name:   "replace environment list",
+			global: globalEnvironmentConfig,
+			local:  validConfigYAML + "providers:\n  claude:\n    env: [LOCAL_KEY]\n",
+			paths:  []string{"providers.claude.env"},
+		},
+		{
+			name:   "clear list",
+			global: "mounts: [{source: missing, target: /gondon/docs}]\n",
+			local:  validConfigYAML + "mounts: []\n",
+			paths:  []string{"mounts"},
+		},
+		{
+			name:   "clear section",
+			global: globalEnvironmentConfig,
+			local:  validConfigYAML + "providers: null\n",
+			paths:  []string{"providers"},
+		},
+		{
+			name: "explicit zero",
+			global: "network:\n  audit:\n    log_directory: logs\n" +
+				"    retention:\n      max_runs: 10\n",
+			local: validConfigYAML + "network:\n  audit:\n    retention:\n      max_runs: 0\n",
+			paths: []string{"network.audit.retention.max_runs"},
+		},
+		{
+			name:   "replace mount by normalized target",
+			global: "mounts: [{source: missing, target: /gondon/docs, read_only: true}]\n",
+			local:  validConfigYAML + "mounts: [{source: source, target: /gondon/./docs, read_only: false}]\n",
+			paths:  []string{`mounts[target="/gondon/docs"]`},
+		},
+	}
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			globalPath, localPath := configLayerPaths(t)
+			writeConfigLayer(t, filepath.Join(filepath.Dir(localPath), "source"), "instructions")
+			writeConfigLayer(t, globalPath, testCase.global)
+			writeConfigLayer(t, localPath, testCase.local)
+
+			_, overrides, err := LoadWithGlobalReport(localPath)
+
+			require.NoError(t, err)
+			var paths []string
+			for _, override := range overrides {
+				paths = append(paths, override.Path)
+				assert.NotNil(t, override.Global)
+				assert.NotNil(t, override.Local)
+			}
+			assert.Equal(t, testCase.paths, paths)
+		})
+	}
+}
+
+func TestLoadWithGlobalReportPreservesPreviousValues(t *testing.T) {
+	globalPath, localPath := configLayerPaths(t)
+	writeConfigLayer(t, globalPath, globalEnvironmentConfig)
+	writeConfigLayer(t, localPath, validConfigYAML+"providers:\n  claude:\n    env: [LOCAL_KEY]\n")
+
+	_, overrides, err := LoadWithGlobalReport(localPath)
+
+	require.NoError(t, err)
+	require.Len(t, overrides, 1)
+	var globalNames, localNames []string
+	require.NoError(t, overrides[0].Global.Decode(&globalNames))
+	require.NoError(t, overrides[0].Local.Decode(&localNames))
+	assert.Equal(t, []string{"GLOBAL_KEY"}, globalNames)
+	assert.Equal(t, []string{localEnvironmentKey}, localNames)
+}
+
+func TestLoadWithGlobalReportComparesResolvedPaths(t *testing.T) {
+	for _, localSource := range []string{"source", "${GONDON_TEST_MOUNT_SOURCE}"} {
+		t.Run(localSource, func(t *testing.T) {
+			globalPath, localPath := configLayerPaths(t)
+			globalSource := filepath.Join(filepath.Dir(globalPath), "source")
+			writeConfigLayer(t, globalSource, "global instructions")
+			writeConfigLayer(t, filepath.Join(filepath.Dir(localPath), "source"), "local instructions")
+			t.Setenv(mountSourceEnvironment, globalSource)
+			writeConfigLayer(t, globalPath, "mounts: [{source: source, target: /gondon/docs}]\n")
+			writeConfigLayer(t, localPath, validConfigYAML+"mounts: [{source: \""+localSource+
+				"\", target: /gondon/docs}]\n")
+
+			_, overrides, err := LoadWithGlobalReport(localPath)
+
+			require.NoError(t, err)
+			if localSource == "source" {
+				require.Len(t, overrides, 1)
+			} else {
+				assert.Empty(t, overrides)
+			}
+		})
+	}
 }
 
 func TestLoadWithGlobalOverridesExplicitValues(t *testing.T) {
@@ -284,7 +401,7 @@ providers:
 	configuration, err := LoadWithGlobal(localPath)
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{"LOCAL_KEY"}, configuration.Providers[testProviderName].Env)
+	assert.Equal(t, []string{localEnvironmentKey}, configuration.Providers[testProviderName].Env)
 	assert.Equal(t, []string{"GLOBAL_KEY"}, configuration.Providers[otherProviderName].Env)
 	assert.Equal(t, []string{"OPENCODE_KEY"}, configuration.Providers["opencode"].Env)
 	assert.Empty(t, configuration.Providers["opencode"].Dockerfiles)
